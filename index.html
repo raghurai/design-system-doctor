@@ -1565,7 +1565,8 @@ syncThemeBtn();
   if (saved) {
     try {
       const o = JSON.parse(saved);
-      sources = (o.sources || []).map(s => ({ id: nextId++, ...s })); modeSel = o.modeSel || {};
+      const fresh = new Map(SAMPLE_FILES.map(f => [f.file, f]));
+      sources = (o.sources || []).map(s => ({ id: nextId++, ...s, ...(fresh.has(s.file) ? { text: fresh.get(s.file).text } : {}) })); modeSel = o.modeSel || {};
       restored = sources.length > 0 || !!src.value.trim();
     } catch (e) {}
   }
