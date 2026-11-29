@@ -154,6 +154,7 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
 .views button small{font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.8}
 .views button[aria-selected="true"]{background:var(--ink);color:var(--panel)}
 .views button:disabled{opacity:.4;cursor:default}
+.legend .intro{display:block;color:var(--ink);font-size:14px;font-weight:500;margin-bottom:6px;line-height:1.4}
 .legend{position:absolute;top:70px;left:16px;max-width:min(380px,calc(100% - 32px));font-size:13px;color:var(--muted);line-height:1.45;pointer-events:none}
 .controls{position:absolute;bottom:16px;right:16px;display:flex;gap:6px}
 .controls button{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:9px;padding:6px 11px;font-size:13px;cursor:pointer}
@@ -1092,7 +1093,7 @@ const VIEWS = {
   },
   radius: {
     title: "Radius", count: m => m.radius.length,
-    legend: "Each tile is a 120px square drawn with its corner radius, so you can compare how round each step really feels.",
+    legend: "Every tile is the same 120px square, so only the corner changes.",
     empty: "No radius tokens found. Radii are read from dimension tokens named radius, rounded or corner.",
     build(m){
       const items = [...m.radius].sort((a, b) => a.px - b.px);
@@ -1121,7 +1122,7 @@ const VIEWS = {
 };
 VIEWS.shadow = {
   title: "Shadows", count: m => m.shadow.length,
-  legend: "Each card sits on the page color with its real shadow, lightest to deepest, so you can see whether every step lifts a little more than the last.",
+  legend: "Cards are drawn on the page color with their real shadow values, lightest to deepest.",
   empty: "No shadow tokens found. Shadows are read from shadow-typed tokens and from tokens named shadow or elevation.",
   build(m){
     const items = [...m.shadow].sort((a, b) => a.depth - b.depth);
@@ -1149,6 +1150,19 @@ VIEWS.shadow = {
     return { target: [0, 0, 6], theta: 0, phi: 0.08, radius: Math.max(cols * (W + gap), rows * (W + gap + 14)) * 1.15 + 140 };
   }
 };
+const INTROS = {
+  space3d: "Every color you have, as a ball in 3D. Balls that touch are colors people can't tell apart; empty areas are colors you don't have.",
+  ramps: "Each color family from lightest to darkest. A smooth staircase is healthy; a jump, dip or flat spot is a step to fix.",
+  modes: "How each role color changes between light and dark mode. A long line flips properly; a short one may be hard to read in one mode.",
+  spacing: "All your spacing values, smallest to largest. An even climb is easy to use; orange bars break the 4px grid.",
+  type: "Your text sizes, small to big. Each size should grow by a steady step; uneven gaps make headings feel random.",
+  radius: "Each corner size on the same square. If two look the same, you only need one of them.",
+  shadow: "Each shadow on the same card. Every step should lift the card a little more than the one before."
+};
+function setLegend(id, rest, isHTML){
+  const el = document.getElementById("legend");
+  el.innerHTML = (INTROS[id] ? `<span class="intro">${INTROS[id]}</span>` : "") + (isHTML ? rest : esc(rest || ""));
+}
 const ORDER = ["space3d", "ramps", "modes", "spacing", "type", "radius", "shadow"];
 
 let model = null, current = "space3d";
@@ -1168,13 +1182,13 @@ function showView(id){
   document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-selected", b.dataset.id === id));
   const V = VIEWS[id];
   clearScene();
-  document.getElementById("legend").textContent = V.legend;
+  setLegend(id, V.legend, false);
   const has = model && V.count(model) > 0;
   document.getElementById("empty").classList.toggle("show", !has);
   document.getElementById("emptyText").textContent = V.empty;
   if (!has || !renderer) return;
   preset = V.build(model);
-  if (preset.legendHTML) document.getElementById("legend").innerHTML = preset.legendHTML;
+  if (preset.legendHTML) setLegend(id, preset.legendHTML, true);
   resetView();
 }
 
