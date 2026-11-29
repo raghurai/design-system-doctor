@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>try{var t=localStorage.getItem("dsd:theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Design System Doctor: see your whole system, then fix it</title>
@@ -227,6 +228,7 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
     <div class="empty" id="empty"><p id="emptyText"></p></div>
     <p class="gesture">Drag to orbit. Scroll to zoom. Shift-drag to pan. Click a token to pin it.</p>
     <div class="controls">
+      <button type="button" id="themeBtn" aria-label="Switch to light theme">Light</button>
       <button type="button" id="spinBtn" aria-pressed="false">Rotate</button>
       <button type="button" id="resetBtn">Reset view</button>
     </div>
@@ -1467,7 +1469,18 @@ document.getElementById("sampleBtn").addEventListener("click", e => {
 });
 document.getElementById("go").addEventListener("click", () => { persist(); run(); });
 src.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); persist(); run(); } });
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (model) showView(current); });
+const themeMq = window.matchMedia("(prefers-color-scheme: dark)");
+const themeBtn = document.getElementById("themeBtn");
+function isDark(){ const t = document.documentElement.dataset.theme; return t ? t === "dark" : themeMq.matches; }
+function syncThemeBtn(){ const next = isDark() ? "light" : "dark"; themeBtn.textContent = next === "light" ? "Light" : "Dark"; themeBtn.setAttribute("aria-label", "Switch to " + next + " theme"); }
+themeBtn.addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("dsd:theme", next); } catch (e) {}
+  syncThemeBtn(); if (model) showView(current);
+});
+themeMq.addEventListener("change", () => { syncThemeBtn(); if (model) showView(current); });
+syncThemeBtn();
 
 /* Restore last session, else show the sample */
 (function init(){
