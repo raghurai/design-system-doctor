@@ -268,6 +268,7 @@ const SAMPLE_PRIMITIVES = {
   radius: mapVals({none:0,sm:4,md:8,lg:12,xl:20,full:9999}, v => fnum(v, ["CORNER_RADIUS"])),
   "font-size": mapVals({xs:12,sm:14,md:16,lg:20,xl:24,"2xl":30,"3xl":36,"4xl":48,"5xl":60}, v => fnum(v, ["FONT_SIZE"])),
   "line-height": mapVals({tight:1.1,normal:1.5}, v => fnum(v, ["LINE_HEIGHT"])),
+  shadow: mapVals({sm:"0 1px 2px rgba(22,26,33,.10)",md:"0 4px 12px rgba(22,26,33,.12)",lg:"0 12px 28px rgba(22,26,33,.16)",xl:"0 24px 48px rgba(22,26,33,.22)"}, v => ({ $type: "shadow", $value: v })),
   $extensions: { "com.figma.modeName": "Value" }
 };
 function semantic(map, mode){
@@ -436,13 +437,44 @@ function scopesOf(t){
   return Array.isArray(s) && s.length && !s.includes("ALL_SCOPES") ? s : null;
 }
 
+/* Shadows: DTCG objects/arrays or CSS box-shadow strings */
+function shadowLayer(o){
+  if (!o || typeof o !== "object") return null;
+  return { x: toPx(o.offsetX ?? o.x ?? 0) || 0, y: toPx(o.offsetY ?? o.y ?? 0) || 0, blur: toPx(o.blur ?? o.radius ?? 0) || 0,
+    spread: toPx(o.spread ?? 0) || 0, color: colorString(o.color) || "rgba(0,0,0,.2)", inset: !!o.inset };
+}
+function parseShadow(val){
+  let layers = [];
+  if (Array.isArray(val)) layers = val.map(shadowLayer).filter(Boolean);
+  else if (val && typeof val === "object") { const l = shadowLayer(val); if (l) layers = [l]; }
+  else if (typeof val === "string") {
+    if (/^\s*none\s*$/i.test(val)) return null;
+    for (const part of val.split(/,(?![^(]*\))/)) {
+      const inset = /\binset\b/i.test(part);
+      let rest = part.replace(/\binset\b/i, " ");
+      const colM = rest.match(/(rgba?\([^)]*\)|hsla?\([^)]*\)|oklch\([^)]*\)|#[0-9a-f]{3,8}\b|\b[a-z]{3,}\b)/i);
+      if (colM) rest = rest.replace(colM[0], " ");
+      const nums = rest.trim().split(/\s+/).filter(Boolean).map(toPx);
+      if (nums.length < 2 || nums.some(v => v == null)) continue;
+      layers.push({ x: nums[0], y: nums[1], blur: nums[2] || 0, spread: nums[3] || 0, color: colM ? colM[0] : "rgba(0,0,0,.25)", inset });
+    }
+  }
+  if (!layers.length) return null;
+  const css = layers.map(l => `${l.inset ? "inset " : ""}${fmt(l.x, 1)}px ${fmt(l.y, 1)}px ${fmt(l.blur, 1)}px${l.spread ? " " + fmt(l.spread, 1) + "px" : ""} ${l.color}`).join(", ");
+  return { css, layers };
+}
+
 function classify(t){
   const n = t.name, ty = (t.type || "").toLowerCase(), val = t.value;
   if (ty === "typography" || (val && typeof val === "object" && ("fontSize" in val || "font-size" in val))) {
     const px = toPx(val && (val.fontSize ?? val["font-size"]));
     return px != null ? { cat: "type", px } : { cat: "skip" };
   }
-  if (ty === "shadow" || ty === "boxshadow") return { cat: "skip" };
+  if (ty === "shadow" || ty === "boxshadow" || /shadow|elevation/i.test(n)) {
+    const sh = parseShadow(val);
+    if (sh) return { cat: "shadow", ...sh };
+    if (ty === "shadow" || ty === "boxshadow") return { cat: "skip" };
+  }
   const cs = colorString(val);
   if (cs && (ty === "color" || colorRe.test(cs)) && window.CSS && CSS.supports("color", cs)) return { cat: "color", css: cs };
   if (ty === "color") return { cat: "skip" };
@@ -515,7 +547,7 @@ function colorRecord(t, css){
 
 function buildModel(list, allSources){
   const { tokens, broken, failed } = resolveSources(list);
-  const model = { colors: [], space: [], type: [], radius: [], skipped: 0, total: tokens.length, broken, failed, modeSets: [] };
+  const model = { colors: [], space: [], type: [], radius: [], shadow: [], skipped: 0, total: tokens.length, broken, failed, modeSets: [] };
   for (const t of tokens) {
     const c = classify(t);
     const base = { name: t.name, raw: t.raw, aliasOf: t.aliasOf, collection: t.collection };
@@ -523,6 +555,7 @@ function buildModel(list, allSources){
     else if (c.cat === "space") model.space.push({ ...base, px: c.px });
     else if (c.cat === "type") model.type.push({ ...base, px: c.px });
     else if (c.cat === "radius") model.radius.push({ ...base, px: c.px });
+    else if (c.cat === "shadow") model.shadow.push({ ...base, css: c.css, layers: c.layers, depth: Math.max(...c.layers.map(l => l.y + l.blur)) });
     else model.skipped++;
   }
   model.baseColors = model.colors.filter(c => !c.aliasOf);
@@ -696,10 +729,19 @@ function insights(m){
     else rf.push({ gap: true, t: "No fully round corner.", fix: `Add ${C("radius.full")} = 9999px for pills, avatars and toggles.` });
     groups.push(["Radius", rf]);
   }
+  if (m.shadow.length) {
+    const sf = [], sh = [...m.shadow].sort((a, b) => a.depth - b.depth);
+    if (sh.length > 6) sf.push({ gap: true, t: `${sh.length} shadows. Most systems get by with 3–5 elevation steps.`, fix: "Merge the ones that look alike in the Shadows view." });
+    const same = new Map(); for (const x of sh) if (!x.aliasOf) same.set(x.css, (same.get(x.css) || []).concat(x.name));
+    for (const [, names] of same) if (names.length > 1) sf.push({ flag: true, names, t: `${names.map(esc).join(" and ")} are the same shadow.`, fix: "Keep one and point the rest at it." });
+    for (let i = 1; i < sh.length; i++) if (sh[i].css !== sh[i - 1].css && sh[i].depth - sh[i - 1].depth < 2) sf.push({ flag: true, names: [sh[i].name], t: `${esc(sh[i - 1].name)} and ${esc(sh[i].name)} lift the card by almost the same amount.`, fix: "Merge them, or give the higher one more offset and blur." });
+    groups.push(["Shadows", sf]);
+  }
   const missing = [];
   if (!base.length) missing.push(["colors", "Add your base color ramps, then role colors that point to them."]);
   if (!m.space.length) missing.push(["spacing", "Add a spacing scale in multiples of 4: 4, 8, 12, 16, 24, 32, 48."]);
   if (!sizes.length) missing.push(["text sizes", "Add text sizes such as 12, 14, 16, 20, 24, 32."]);
+  if (!m.shadow.length) missing.push(["shadows", "Add 3–4 elevation steps, from a soft 1px lift (sm) to a 24px float (xl)."]);
   if (!m.radius.length) missing.push(["corner sizes", "Add a few corner sizes: 4, 8, 12 and a full pill."]);
   if (base.length && !m.modeSets.length) missing.push(["dark mode", "Add a role-color collection with Light and Dark values."]);
   if (missing.length) groups.push(["What's missing", missing.map(([k, v]) => ({ gap: true, t: `No ${k}.`, fix: v }))]);
@@ -710,7 +752,7 @@ let rounds = [], roundAt = -1, lastSig = "";
 function areaView(title, item){
   if (title === "Color") return /out of order|steps|ramp/i.test(item.t + item.fix) ? "ramps" : "space3d";
   if (/ modes$/.test(title)) return "modes";
-  return { "Spacing": "spacing", "Type scale": "type", "Radius": "radius" }[title] || null;
+  return { "Spacing": "spacing", "Type scale": "type", "Radius": "radius", "Shadows": "shadow" }[title] || null;
 }
 function renderInsights(m){
   const el = document.getElementById("insights");
@@ -741,6 +783,7 @@ function renderInsights(m){
       <div><b>${m.space.length}</b><span>spacing</span></div>
       <div><b>${new Set(m.type.map(t => t.px)).size}</b><span>type sizes</span></div>
       <div><b>${m.radius.length}</b><span>radii</span></div>
+      <div><b>${m.shadow.length}</b><span>shadows</span></div>
     </div>` +
     areas.map(({ title, items, st }) => `<div class="area finding-group"><div class="area-h"><h3>${title}</h3><span class="pill ${st[0]}">${st[1]}</span></div><ul>${items.map(i => {
       const isRound = i.round !== undefined;
@@ -754,7 +797,7 @@ function renderInsights(m){
     li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   });
   closeRounds();
-  const sig = [m.baseColors.length, m.space.length, m.type.length, m.radius.length, rounds.length].join();
+  const sig = [m.baseColors.length, m.space.length, m.type.length, m.radius.length, m.shadow.length, rounds.length].join();
   if (sig !== lastSig) { lastSig = sig; intake(areas); }
 }
 
@@ -1076,7 +1119,37 @@ const VIEWS = {
     }
   }
 };
-const ORDER = ["space3d", "ramps", "modes", "spacing", "type", "radius"];
+VIEWS.shadow = {
+  title: "Shadows", count: m => m.shadow.length,
+  legend: "Each card sits on the page color with its real shadow, lightest to deepest, so you can see whether every step lifts a little more than the last.",
+  empty: "No shadow tokens found. Shadows are read from shadow-typed tokens and from tokens named shadow or elevation.",
+  build(m){
+    const items = [...m.shadow].sort((a, b) => a.depth - b.depth);
+    const W = 110, gap = 26, cols = Math.min(items.length, 4), rows = Math.ceil(items.length / cols);
+    const ox = -(cols - 1) * (W + gap) / 2, oz = -(rows - 1) * (W + gap + 14) / 2;
+    const card = cssVar("--panel") || "#FFFFFF";
+    items.forEach((s, i) => {
+      const cxp = ox + (i % cols) * (W + gap), czp = oz + Math.floor(i / cols) * (W + gap + 14);
+      const px = 440, cv = document.createElement("canvas"); cv.width = cv.height = px;
+      const g = cv.getContext("2d");
+      const k = 2.2, cw = 120 * k, x0 = (px - cw) / 2, y0 = (px - cw) / 2 - 24, r = 12 * k;
+      const box = (x, y, w, h) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+      for (const l of [...s.layers].reverse()) if (!l.inset) {
+        g.save(); g.shadowColor = l.color; g.shadowBlur = l.blur * k; g.shadowOffsetX = l.x * k; g.shadowOffsetY = l.y * k;
+        const sp = l.spread * k; g.fillStyle = card; box(x0 - sp, y0 - sp, cw + sp * 2, cw + sp * 2); g.fill(); g.restore();
+      }
+      g.fillStyle = card; box(x0, y0, cw, cw); g.fill();
+      const tex = new THREE.CanvasTexture(cv); if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, W), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: true, depthWrite: false }));
+      mesh.rotation.x = -Math.PI / 2; mesh.position.set(cxp, 0, czp);
+      addPick(mesh, { kind: "shadow", tok: s });
+      mark(s.name, cxp, 6, czp - W / 2 + 14);
+      label(s.name.split(".").pop(), cxp, 0, czp + W / 2 + 8, "val chip", "translateX(-50%)");
+    });
+    return { target: [0, 0, 6], theta: 0, phi: 0.08, radius: Math.max(cols * (W + gap), rows * (W + gap + 14)) * 1.15 + 140 };
+  }
+};
+const ORDER = ["space3d", "ramps", "modes", "spacing", "type", "radius", "shadow"];
 
 let model = null, current = "space3d";
 
@@ -1238,6 +1311,8 @@ function showTip(d, e){
       <dt>On white</dt><dd>${contrast(t.rgb, white).toFixed(2)}:1</dd>
       <dt>On black</dt><dd>${contrast(t.rgb, black).toFixed(2)}:1</dd></dl>
       ${t.aliases ? `<div class="note">Also used as ${t.aliases.slice(0, 4).map(esc).join(", ")}${t.aliases.length > 4 ? ` and ${t.aliases.length - 4} more` : ""}</div>` : ""}`;
+  } else if (d.kind === "shadow") {
+    html = `<div class="t-name">${esc(t.name)}</div><dl><dt>Shadow</dt><dd>${esc(t.css)}</dd><dt>Raw</dt><dd>${esc(rawText(t.raw))}</dd>${t.aliasOf ? `<dt>Alias of</dt><dd>${esc(t.aliasOf)}</dd>` : ""}</dl>`;
   } else {
     const label = d.kind === "type" ? "Font size" : d.kind === "radius" ? "Radius" : "Value";
     html = `<div class="t-name">${esc(d.kind === "type" ? t.list[0].name : t.name)}</div><dl>
