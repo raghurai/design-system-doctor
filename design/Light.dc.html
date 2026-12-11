@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design System Doctor light theme</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2f4fe0}a:hover{color:#1d36a8}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1820px; box-sizing: border-box; padding: 80px; background: #e7eaee; color: #18202d; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; display: flex; flex-direction: column; gap: 64px">
+
+<header style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid #cbd2dc; padding-bottom: 32px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #5a6476">Design system · v1 · light</div>
+<h1 style="margin: 0; font-family: ui-serif, 'New York', Georgia, serif; font-weight: 400; font-size: 88px; line-height: 1">Design System Doctor</h1>
+<p style="margin: 0; font-size: 20px; color: #5a6476">See your whole design system, then fix it.</p>
+</div>
+<div style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: #5a6476; text-align: right; line-height: 1.7">New York · SF Pro<br>SF Mono</div>
+</header>
+
+<section style="display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-weight: 500; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #5a6476">01 Color</h2>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ swatches }}" as="s" hint-placeholder-count="12">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="height: 96px; border-radius: 10px; border: 1px solid #cbd2dc; background: {{ s.hex }}"></div>
+<div style="font-size: 15px; font-weight: 600">{{ s.name }}</div>
+<div style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">{{ s.token }} · {{ s.hex }}</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-weight: 500; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #5a6476">02 Type</h2>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: baseline; gap: 24px"><span style="width: 120px; flex-shrink: 0; font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">Display 56</span><span style="font-family: ui-serif, 'New York', Georgia, serif; font-size: 56px; line-height: 1.05">Checkup report</span></div>
+<div style="display: flex; align-items: baseline; gap: 24px"><span style="width: 120px; flex-shrink: 0; font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">Heading 32</span><span style="font-family: ui-serif, 'New York', Georgia, serif; font-size: 32px">Color ramps</span></div>
+<div style="display: flex; align-items: baseline; gap: 24px"><span style="width: 120px; flex-shrink: 0; font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">Body 16</span><span style="font-size: 16px; line-height: 1.55">Two grays sit 1.4 ΔE apart. Merge them into one token.</span></div>
+<div style="display: flex; align-items: baseline; gap: 24px"><span style="width: 120px; flex-shrink: 0; font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">Intro 14</span><span style="font-size: 14px; font-weight: 500; line-height: 1.4">Each shadow on the same card. Every step should lift it a little more.</span></div>
+<div style="display: flex; align-items: baseline; gap: 24px"><span style="width: 120px; flex-shrink: 0; font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">Small 13</span><span style="font-size: 13px; color: #5a6476">12 findings across 4 views</span></div>
+<div style="display: flex; align-items: baseline; gap: 24px"><span style="width: 120px; flex-shrink: 0; font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">Mono 12</span><span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase">--color-gray-700</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-weight: 500; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #5a6476">03 Spacing, radius &amp; shadow</h2>
+<div style="display: flex; align-items: flex-end; gap: 20px">
+<sc-for list="{{ spaces }}" as="sp" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="background: #2f4fe0; width: {{ sp.px }}; height: {{ sp.px }}; border-radius: 2px"></div>
+<span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">{{ sp.v }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 20px; margin-top: 12px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div style="width: 72px; height: 72px; background: #f8f9fb; border: 1px solid #cbd2dc; border-radius: 6px"></div><span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">sm 6</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div style="width: 72px; height: 72px; background: #f8f9fb; border: 1px solid #cbd2dc; border-radius: 10px"></div><span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">md 10</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div style="width: 72px; height: 72px; background: #f8f9fb; border: 1px solid #cbd2dc; border-radius: 14px"></div><span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">lg 14</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div style="width: 72px; height: 72px; background: #f8f9fb; border: 1px solid #cbd2dc; border-radius: 999px"></div><span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">pill</span></div>
+</div>
+<div style="display: flex; gap: 28px; margin-top: 20px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px"><div style="width: 88px; height: 72px; background: #f8f9fb; border-radius: 10px; box-shadow: 0 8px 28px rgba(24,32,45,.16)"></div><span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">--shadow</span></div>
+<div style="width: 1px; align-self: stretch; background: #cbd2dc"></div>
+<sc-for list="{{ shadows }}" as="sh" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px"><div style="width: 72px; height: 72px; background: #f8f9fb; border-radius: 10px; box-shadow: {{ sh.css }}"></div><span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #5a6476">{{ sh.name }}</span></div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5a6476">--shadow is the app's own panel shadow. sm–xl are the sample export's shadow tokens, drawn in the Shadows view.</p>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-weight: 500; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #5a6476">04 Components</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start">
+
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div role="tablist" aria-label="Views" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; background: #ffffff; border: 1px solid #cbd2dc; border-radius: 22px">
+<sc-for list="{{ views }}" as="v" hint-placeholder-count="7">
+<button role="tab" aria-selected="{{ v.on }}" onClick="{{ v.pick }}" style="min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; font: 500 13px -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; cursor: pointer; background: {{ v.bg }}; color: {{ v.fg }}">{{ v.name }}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; max-width: 380px">
+<span style="font-size: 14px; font-weight: 500; line-height: 1.4">{{ intro }}</span>
+<span style="font-size: 13px; line-height: 1.45; color: #5a6476">{{ detail }}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #2f4fe0; color: #ffffff; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif">Walk me through it →</button>
+<button style="min-height: 44px; padding: 0 20px; border: 1px solid #cbd2dc; border-radius: 10px; background: transparent; color: #18202d; font: 500 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif">Try the sample export</button>
+</div>
+<div style="display: flex; gap: 6px">
+<button aria-label="Switch to dark theme" style="min-height: 32px; padding: 6px 11px; border: 1px solid #cbd2dc; border-radius: 9px; background: #f8f9fb; color: #18202d; font: 400 13px -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif">Dark</button>
+<button aria-pressed="true" style="min-height: 32px; padding: 6px 11px; border: 1px solid #2f4fe0; border-radius: 9px; background: #f8f9fb; color: #2f4fe0; font: 400 13px -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif">Rotate</button>
+<button style="min-height: 32px; padding: 6px 11px; border: 1px solid #cbd2dc; border-radius: 9px; background: #f8f9fb; color: #18202d; font: 400 13px -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif">Reset view</button>
+</div>
+<div style="display: flex; align-items: center; gap: 14px">
+<span aria-label="Finding marker" style="width: 28px; height: 28px; border-radius: 999px; background: #b5530a; color: #e7eaee; display: flex; align-items: center; justify-content: center; font: 700 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; box-shadow: 0 0 0 6px rgba(181,83,10,0.16)">!</span>
+<span style="font-size: 14px; color: #5a6476">Marker on the shape: a finding lives here</span>
+</div>
+<div style="display: inline-flex; align-self: flex-start; padding: 8px 12px; background: #ffffff; border: 1px solid #cbd2dc; border-radius: 8px; font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px">blue-500 · L 0.58 · C 0.19</div>
+</div>
+
+<div style="background: #f8f9fb; border: 1px solid #cbd2dc; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #5a6476">Checkup report</div>
+<div style="display: flex; align-items: center; gap: 24px">
+<div style="width: 112px; height: 112px; border-radius: 999px; background: conic-gradient(#b5530a 0 62%, #cbd2dc 62% 100%); display: flex; align-items: center; justify-content: center">
+<div style="width: 92px; height: 92px; border-radius: 999px; background: #f8f9fb; display: flex; flex-direction: column; align-items: center; justify-content: center">
+<span style="font-family: ui-serif, 'New York', Georgia, serif; font-size: 40px; line-height: 1">62</span>
+<span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: #5a6476">/ 100</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: ui-serif, 'New York', Georgia, serif; font-size: 30px; color: #b5530a">Needs treatment</span>
+<span style="font-size: 14px; color: #5a6476">12 findings · 3 urgent</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<div style="display: flex; justify-content: space-between; border-top: 1px solid #cbd2dc; padding-top: 10px"><span>Color</span><span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; color: #b5530a">5</span></div>
+<div style="display: flex; justify-content: space-between; border-top: 1px solid #cbd2dc; padding-top: 10px"><span>Spacing</span><span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; color: #b5530a">4</span></div>
+<div style="display: flex; justify-content: space-between; border-top: 1px solid #cbd2dc; padding-top: 10px"><span>Type</span><span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; color: #b5530a">3</span></div>
+</div>
+<button style="min-height: 44px; border: 0; border-radius: 10px; background: #2f4fe0; color: #ffffff; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif">Walk me through it →</button>
+</div>
+
+<div style="background: #f8f9fb; border: 1px solid #cbd2dc; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 999px; background: #b5530a; color: #e7eaee; display: flex; align-items: center; justify-content: center; font: 700 13px -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif">!</span>
+<span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #b5530a">Near-duplicate</span>
+</div>
+<div style="font-family: ui-serif, 'New York', Georgia, serif; font-size: 28px; line-height: 1.15">gray-600 and gray-650 look the same</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #5a6476">They sit 1.4 ΔE apart, too close for anyone to tell apart on screen.</p>
+<div style="background: #ffffff; border: 1px solid #cbd2dc; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #2f4fe0">What to do</span>
+<span style="font-size: 15px; line-height: 1.5">Keep gray-600, point everything using gray-650 at it, then delete gray-650.</span>
+</div>
+</div>
+
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1820}}'>
+class Component extends DCLogic {
+renderVals() {
+const picked = (this.state && this.state.view) || 'Shadows';
+const names = ['Color space','Color ramps','Mode shift','Spacing','Type scale','Radius','Shadows'];
+const intros = {
+'Color space': ["Every color you have, as a ball in 3D. Balls that touch are colors people can't tell apart; empty areas are colors you don't have.", 'OKLCH space: height is lightness, distance from the center is chroma, the angle is hue.'],
+'Color ramps': ['Each color family from lightest to darkest. A smooth staircase is healthy; a jump, dip or flat spot is a step to fix.', 'Tower height is perceptual lightness.'],
+'Mode shift': ['How each role color changes between light and dark mode. A long line flips properly; a short one may be hard to read in one mode.', 'A line joins each token’s position in every mode.'],
+'Spacing': ['All your spacing values, smallest to largest. An even climb is easy to use; orange bars break the 4px grid.', 'Bar height is the value in pixels.'],
+'Type scale': ['Your text sizes, small to big. Each size should grow by a steady step; uneven gaps make headings feel random.', 'The number between cards is the step ratio.'],
+'Radius': ['Each corner size on the same square. If two look the same, you only need one of them.', 'Every tile is the same 120px square, so only the corner changes.'],
+'Shadows': ['Each shadow on the same card. Every step should lift the card a little more than the one before.', 'Cards are drawn on the page color with their real shadow values, lightest to deepest.']
+};
+return {
+intro: intros[picked][0],
+detail: intros[picked][1],
+swatches: [
+{ name: 'Ground', token: '--bg', hex: '#e7eaee' },
+{ name: 'Surface', token: '--panel', hex: '#f8f9fb' },
+{ name: 'Field', token: '--field', hex: '#ffffff' },
+{ name: 'Tip', token: '--tip', hex: '#ffffff' },
+{ name: 'Line', token: '--line', hex: '#cbd2dc' },
+{ name: 'Scene line', token: '--scene-line', hex: '#8e98a9' },
+{ name: 'Ink', token: '--ink', hex: '#18202d' },
+{ name: 'Muted', token: '--muted', hex: '#5a6476' },
+{ name: 'Accent', token: '--accent', hex: '#2f4fe0' },
+{ name: 'Accent · dark theme', token: '--accent', hex: '#8fa2ff' },
+{ name: 'Accent ink', token: '--accent-ink', hex: '#ffffff' },
+{ name: 'Flag', token: '--flag', hex: '#b5530a' }
+],
+spaces: [4, 6, 8, 10, 14, 24, 32].map((v) => ({ v: v, px: v + 'px' })),
+shadows: [
+{ name: 'sm', css: '0 1px 2px rgba(22,26,33,.10)' },
+{ name: 'md', css: '0 4px 12px rgba(22,26,33,.12)' },
+{ name: 'lg', css: '0 12px 28px rgba(22,26,33,.16)' },
+{ name: 'xl', css: '0 24px 48px rgba(22,26,33,.22)' }
+],
+views: names.map((n) => ({
+name: n,
+on: n === picked ? 'true' : 'false',
+bg: n === picked ? '#2f4fe0' : 'transparent',
+fg: n === picked ? '#ffffff' : '#5a6476',
+pick: () => this.setState({ view: n })
+}))
+};
+}
+}
+</script>
+</body>
+</html>

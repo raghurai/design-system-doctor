@@ -44,9 +44,15 @@ Drop in your tokens and the system turns into something you can walk around.
 
 ![Semantic tokens moving between Light and Dark modes](docs/mode-shift.png)
 
-**Spacing, type scale and radius.** Spacing becomes bars, with values off the 4px grid highlighted. Font sizes become a staircase of real text, with the ratio between each step shown and uneven steps outlined. Each corner radius is drawn on a real tile, so you can feel the difference between 8 and 12.
+**Spacing, type scale, radius and shadows.** Spacing becomes bars, with values off the 4px grid highlighted. Font sizes become a staircase of real text, with the ratio between each step shown and uneven steps outlined. Each corner radius is drawn on a real tile, so you can feel the difference between 8 and 12. Each shadow is drawn on the same card, lightest to deepest, so you can see whether every step lifts a little more than the last.
+
+Every view opens with a one-line explanation of what it shows and what good looks like. A Light/Dark button switches the app's theme and remembers your choice.
 
 ![Font sizes as a staircase of real text, with the ratio between steps labeled](docs/type-scale.png)
+
+## The app's own design system
+
+The app's tokens and components (colors for both themes, type in New York, SF Pro and SF Mono, spacing, radius, shadows, the tab bar, buttons, Checkup report and finding card) are documented on a design canvas: [Design System Doctor design system](https://claude.ai/artifact/JtJie3zfAMswXoiVYtieFb). The source boards are in [`design/`](design/).
 
 ## Visual discipline
 
