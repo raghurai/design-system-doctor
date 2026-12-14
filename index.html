@@ -277,6 +277,89 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
   .status{margin:4px 0}
 }
 
+
+#studio{container-type:inline-size}
+.sim-title,.modeBar,.caption,.tone,.hexbox,.impactRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sim-title{margin-bottom:18px;flex-wrap:wrap}
+.sim-title h2{margin:0;font-size:34px;letter-spacing:-.7px}
+.sim-title button{background:transparent;border:0;color:var(--accent);cursor:pointer;font:inherit;font-size:13px}
+.bench{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px}
+.editor{display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:14px}
+.editor label,.tone,.modeBar small{color:var(--muted);font-size:13px}
+.editor select,.hexbox{height:42px;background:var(--field);border:1px solid var(--line);border-radius:9px}
+.hexbox{padding:5px 10px 5px 6px;gap:8px}
+#paint{width:30px;height:30px;flex:none;border:0;padding:0;background:none;cursor:pointer}
+#paint::-webkit-color-swatch-wrapper{padding:0}
+#paint::-webkit-color-swatch{border:0;border-radius:6px}
+#hex{min-width:0;width:100%;font:14px ui-monospace,Consolas,monospace;color:var(--ink);background:none;border:none}
+.tone{margin:18px 0}
+#tone{flex:1;min-width:0;height:12px;border-radius:6px;appearance:none;cursor:pointer}
+#tone::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border:3px solid white;box-shadow:0 0 0 1px #0005,0 2px 4px #0006;border-radius:50%;background:transparent}
+#toneValue{width:52px;text-align:right;font-variant-numeric:tabular-nums}
+#applyColor{margin-left:auto;color:var(--accent-ink);background:var(--accent);border-color:transparent;font-weight:600}
+.studio button:disabled{cursor:default;opacity:.5}
+#feedback:not(:empty){margin-top:12px;font-size:13px;color:var(--muted)}
+.modeBar{margin:20px 0 12px;flex-wrap:wrap}
+.modeBar button{padding:5px 11px}
+.modeBar button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.comparison section{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.caption,.testResult{padding:10px 14px;font-size:13px;font-weight:600}
+.caption code{font:12px Consolas,monospace;color:var(--muted)}
+.sampleSurface{padding:18px;min-height:190px;display:grid;place-items:center}
+.invite{width:min(100%,268px);border-radius:13px;padding:16px;box-shadow:0 4px 14px #10182812,0 0 0 1px #66708522}
+.invite strong{font-size:17px}
+.invite small{display:block;color:inherit;opacity:.78;font-size:12px}
+.people{display:flex;margin-bottom:8px;padding-left:5px}
+.people span{border:2px solid #fff;border-radius:50%;display:grid;place-items:center;width:31px;height:31px;margin-left:-5px;font-size:10px;background:#d9deff;color:#283667;font-weight:700}
+.people span:nth-child(2){background:#ffe1cb;color:#7c3c20}
+.people span:nth-child(3){background:#c9efdb;color:#124836}
+.cta{margin-top:14px;text-align:center;padding:9px;border-radius:8px;font-size:14px;font-weight:600}
+.studio [data-pass=true]{color:light-dark(#09653c,#71daa6)}
+.studio [data-pass=false]{color:light-dark(#af3029,#ff968d)}
+.impactRow{display:grid;grid-template-columns:1.25fr 1fr 1fr;border-top:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums;padding:10px 0;overflow-wrap:anywhere}
+.impactRow span:last-child{justify-self:end}
+.impactRow small{display:block}
+.tracePaint{border-left:16px solid;padding-left:7px;font-family:Consolas,monospace}
+.toolset button[data-tool=simulate]{color:var(--accent);font-weight:600}
+#inspect .actions button{font-size:12px}
+@container (max-width:490px){
+  .editor,.comparison{grid-template-columns:1fr}
+  .sampleSurface{padding:10px}
+  .bench{padding:12px}
+  .bench button{flex:auto}
+  .impactRow{font-size:12px;gap:5px}
+}
+
+
+#impact{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:18px}
+#impact h2{font:400 26px/1.1 var(--serif);margin:0 0 16px}
+#impact h3{font-size:15px;margin:18px 0 0}
+#impact small,.readout span{color:var(--muted)}
+#impact .caption{padding:6px 0 0}
+#impact .caption code{color:var(--ink);font-size:13px}
+.paintCompare{display:grid;grid-template-columns:1fr 1fr;height:78px;border-radius:12px;overflow:hidden;gap:2px}
+#ratios{margin-top:10px}
+.measure{padding:10px 0;font-size:14px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.measure button{padding:6px 0 0;font-size:13px}
+.readout{font-size:12px;font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+#impact [data-pass=false]{color:light-dark(#af3029,#ff968d)}
+#impact [data-pass=true]{color:light-dark(#09653c,#71daa6)}
+#impact .impactRow{grid-template-columns:1fr auto;gap:4px}
+#impact .impactRow span:nth-child(2){grid-row:2;font-size:12px;color:var(--muted)}
+#impact .tracePaint{grid-row:1/3;grid-column:2}
+#paths{margin-top:10px}
+#paths small{display:block}
+.report:has(#impact:not([hidden])) #inspect{display:none}
+@media(max-width:860px){
+  .app:has(#impact:not([hidden])) .stage{height:auto;min-height:0}
+  .app:has(#impact:not([hidden])) .stage>:not(.studio){position:absolute;visibility:hidden}
+  .app:has(#impact:not([hidden])) .studio{position:relative;overflow:visible}
+  .app:has(#impact:not([hidden])) .panel .cols,.app:has(#impact:not([hidden])) .panel .status{display:none}
+  .app:has(#impact:not([hidden])) .source:has(#imports[open]) .cols:not([hidden]){display:flex}
+  .app:has(#impact:not([hidden])) .source:has(#imports[open]) .status{display:block}
+  .app:has(#impact:not([hidden])) .panel .status.err{display:block}
+}
 </style>
 </head>
 <body>
@@ -299,6 +382,7 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
     </div>
     <div><h2 class="sec">Analysis</h2>
       <div class="toolset">
+        <button data-tool="simulate">Color simulator</button>
         <button data-tool="graph">Dependencies</button>
         <button data-tool="contrast">Contrast</button>
         <button data-tool="play">Playground</button>
@@ -350,6 +434,7 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
     <section id="rounds" aria-live="polite" aria-label="Guided rounds"></section>
   </main>
   <aside class="report">
+    <div id="impact" hidden></div>
     <div id="changes" aria-live="polite"></div>
     <div id="inspect"></div>
     <section class="insights" id="insights" aria-label="Checkup report"></section>
@@ -492,7 +577,7 @@ function resolveAll(raw){
     if (!target) target = aliasData(t);
     if (target && target !== t) {
       const inner = follow(target, depth + 1);
-      return { parent:tokenKey(target), broken:inner.broken, value: inner.value, aliasOf: inner.aliasOf || target.name, type: t.type || target.type };
+      return { origin:inner.origin || editKey(target), parent:tokenKey(target), broken:inner.broken, value: inner.value, aliasOf: inner.aliasOf || target.name, type: t.type || target.type };
     }
     if (r) return { value: t.value, broken: r };
     if (t.value && typeof t.value === "object" && !Array.isArray(t.value) && !("colorSpace" in t.value) && !("unit" in t.value)) {
@@ -510,7 +595,7 @@ function resolveAll(raw){
   const tokens = raw.map(t => {
     const r = follow(t, 0);
     if (r.broken) broken.push(t.name);
-    return { source:t.source, parent:r.parent, broken:r.broken, name: t.name, raw: t.value, value: r.value, type: t.type || r.type || null, aliasOf: r.aliasOf || null, ext: t.ext, collection: t.collection };
+    return { source:t.source, origin:r.origin, parent:r.parent, broken:r.broken, name: t.name, raw: t.value, value: r.value, type: t.type || r.type || null, aliasOf: r.aliasOf || null, ext: t.ext, collection: t.collection };
   });
   return { tokens, broken };
 }
@@ -668,7 +753,7 @@ function resolveSources(list, working = true){
 
 function colorRecord(t, css){
   const rgb = cssToRGB(css);
-  return { source:t.source, name: t.name, raw: t.raw, css, rgb, hex: toHex(rgb), ok: oklch(rgb), aliasOf: t.aliasOf, collection: t.collection };
+  return { source:t.source, origin:t.origin, name: t.name, raw: t.raw, css, rgb, hex: toHex(rgb), ok: oklch(rgb), aliasOf: t.aliasOf, collection: t.collection };
 }
 
 function buildModel(list, allSources, working = true){
@@ -1690,6 +1775,7 @@ function run(problems = [], added = 0){
     preview = null;
     bindings = {};
     selectedKey = "";
+    simulation = null;
   }
   ui("inspect").replaceChildren();
   closeRounds();
@@ -1872,11 +1958,19 @@ function inspectToken(t){
   ui("inspect").innerHTML = `<small>${esc(t.collection)}</small><p><strong>${esc(t.name)}</strong></p>
     <p>${esc(tokenInfo(t))}</p><button id="trace">Trace dependencies →</button>`;
   ui("trace").onclick = () => openTool("graph");
+  const base = model.baseColors.find(c=>editKey(c)===(t.origin || editKey(t)));
+  if (base && base.rgb.a===1 && !preview) {
+    const button = document.createElement("button");
+    button.textContent = "Simulate change";
+    button.onclick = () => simulateToken(t);
+    ui("inspect").append(button);
+  }
   ui("inspect").scrollIntoView({block:"nearest"});
 }
 function focusToken(t){
   inspectToken(t);
   if (tool==="graph") return openTool("graph");
+  if (tool==="simulate" && model.baseColors.some(c=>editKey(c)===(t.origin || editKey(t)) && c.rgb.a===1)) return simulateToken(t);
   const kind = classify(t).cat;
   const view = {color:"space3d",space:"spacing",type:"type",radius:"radius",shadow:"shadow"}[kind];
   if (!view || t.aliasOf) return openTool("graph");
@@ -1974,25 +2068,14 @@ function drawContrast(){
   const {fg,bg} = activePair();
   studio.innerHTML += `<div class="fields">${pairFields(fg,bg)}</div><div class="cards"></div>`;
   wireFields({ink:model.colors,surface:model.colors});
-  const sets = collectionsOf(allSources()).filter(c=>c.modes.length>1);
-  const labels = activeSources().filter(s=>sets.some(set=>set.name===s.collection)).map(s=>s.mode);
-  const cases = [{label:labels.join(" / ") || "Active modes",colors:model.colors}];
-  for (const collection of sets) {
-    for (const mode of collection.modes) {
-      const list = activeSources();
-      const index = list.findIndex(s=>s.collection===collection.name);
-      if (list[index].id===mode.id) continue;
-      list[index] = mode;
-      cases.push({label:`${collection.name} · ${mode.mode}`,colors:buildModel(list,[]).colors});
-    }
-  }
+  const cases = colorModes();
   for (const entry of cases) {
     const a = entry.colors.find(c=>tokenKey(c)===tokenKey(fg));
     const b = entry.colors.find(c=>tokenKey(c)===tokenKey(bg));
     const ratio = a && b ? pairRatio(a.rgb,b.rgb) : null;
     const card = document.createElement("div");
     card.className = "tile";
-    card.innerHTML = `<strong>${esc(entry.label)}</strong>`;
+    card.innerHTML = `<strong>${esc(entry.name)}</strong>`;
     if (ratio===null) card.innerHTML += "<p>Needs both tokens and an opaque surface.</p>";
     else {
       card.innerHTML += `<div class="specimen">Aa · Sample text</div><strong>${ratio.toFixed(2)}:1</strong>
@@ -2052,7 +2135,256 @@ function drawPlayground(){
   if (preview || edits.size) specimen("Original",buildModel(activeSources(),[],false));
   specimen(preview?"Preview":"Working copy",model);
 }
+
+/* Color impact simulator. Drafts live outside the working copy until applied. */
+let simulation = null;
+function simulateToken(token){
+  const key = token.origin || editKey(token);
+  simulation = {key};
+  openTool("simulate");
+}
+
+function colorModes(){
+  const sources = activeSources();
+  const groups = collectionsOf(allSources()).filter(c=>c.modes.length>1);
+  const active = sources.filter(s=>groups.some(c=>c.name===s.collection));
+  const modes = [{name:active.map(s=>s.mode).join(" / ") || "Current", colors:model.colors}];
+  for (const group of groups) {
+    const index = sources.findIndex(s=>s.collection===group.name);
+    for (const source of group.modes) {
+      if (source.id===sources[index].id) continue;
+      const list = sources.slice();
+      list[index] = source;
+      const name = groups.length>1 ? group.name+" · "+source.mode : source.mode;
+      modes.push({name,colors:buildModel(list,[]).colors});
+    }
+  }
+  return modes;
+}
+
+function drawSimulation(){
+  studio.innerHTML = '<div class="sim-title"><h2>Color simulator</h2><button id="exitSim">View in 3D</button></div>';
+  const bases = model.baseColors.filter(c=>c.rgb.a===1);
+  const target = bases.find(c=>editKey(c)===simulation?.key) ||
+    bases.find(c=>c.name==="color.blue.500") || bases.find(c=>c.aliases?.length) || bases[0];
+  ui("exitSim").onclick = () => {
+    openTool("");
+    if (target) focusToken(target);
+  };
+  if (preview || !target) {
+    studio.insertAdjacentHTML("beforeend",preview ? "<p>Apply or cancel the open fix to simulate another change.</p>" : "<p>Import an opaque base color to simulate a change.</p>");
+    return;
+  }
+  if (simulation?.key!==editKey(target) || simulation.original!==target.hex) {
+    const previous = simulation?.key===editKey(target) ? simulation : {};
+    simulation = {...previous,key:editKey(target),original:target.hex,draft:target.hex,mode:previous.mode || 0};
+  }
+  const state = simulation;
+  const modes = colorModes();
+  if (!modes[state.mode]) state.mode = 0;
+  const palette = model.colors.filter(c=>c.rgb.a===1);
+  const roles = palette.filter(c=>c.origin===state.key);
+  const button = palette.find(c=>tokenKey(c)===state.button) ||
+    roles.find(c=>c.name==="accent.default") || roles[0] || target;
+  const whiteOption = {name:"White",collection:"Fixed",hex:"#FFFFFF",rgb:white};
+  const blackOption = {name:"Black",collection:"Fixed",hex:"#000000",rgb:black};
+  const labels = [whiteOption,blackOption,...palette];
+  const textColor = labels.find(c=>tokenKey(c)===state.label) ||
+    (contrast(white,button.rgb)>=contrast(black,button.rgb)?whiteOption:blackOption);
+  state.button = tokenKey(button);
+  state.label = tokenKey(textColor);
+  for (const mode of modes) {
+    mode.lookup = new Map(mode.colors.map(c=>[tokenKey(c),c]));
+    mode.affected = new Set();
+    for (const c of mode.colors) {
+      if (editKey(c)===state.key || c.origin===state.key) {
+        mode.affected.add(tokenKey(c));
+      }
+    }
+  }
+  const active = modes[state.mode];
+  studio.insertAdjacentHTML("beforeend",`
+    <div class="bench">
+      <div class="editor">
+        ${picker("baseChoice","Base color",bases,target)}
+        <label>New value<span class="hexbox"><input type="color" aria-label="Pick color" id="paint" value="${state.draft}"><input aria-label="Hex value" id="hex" maxlength="7" value="${state.draft}" spellcheck="false"></span></label>
+      </div>
+      <div class="tone"><label for="tone">Lightness</label><input type="range" id="tone" min="0" max="100" step="0.1"><output id="toneValue"></output></div>
+      <div class="actions"><button id="restore">Reset</button><button id="adjust">Find AA color</button><button id="applyColor">Apply to copy</button></div>
+      <div id="feedback" role="status"></div>
+    </div>
+    <div class="modeBar"><strong>Component preview</strong><div class="actions">${modes.map((m,i)=>`<button aria-pressed="${i===state.mode}" data-mode="${i}">${esc(m.name)}</button>`).join("")}</div></div>
+    <div class="comparison">${["Current","Proposed"].map((label,i)=>`
+      <section><div class="caption">${label}<code id="code${i}"></code></div>
+      <div class="sampleSurface" id="surface${i}">
+        <div class="invite">
+          <div class="people"><span>RK</span><span>AL</span><span>JS</span></div>
+          <strong>Design team</strong>
+          <small>3 members · Can edit</small>
+          <div class="cta">Invite member</div>
+        </div>
+      </div><div class="testResult" id="result${i}"></div></section>`).join("")}
+    </div>
+    <div class="fields">${picker("buttonRole","Button fill",palette,button)}${picker("labelRole","Button text",labels,textColor)}</div>`);
+  ui("impact").hidden=false;
+  ui("impact").innerHTML=`<h2>Change impact</h2>
+    <div class="paintCompare"><div id="oldSwatch"></div><div id="newSwatch"></div></div>
+    <div class="caption"><code>${target.hex}</code><code id="proposedHex"></code></div>
+    <h3>Button contrast</h3><small>Normal text · AA ≥ 4.5:1</small>
+    <div id="ratios"></div>
+    <h3>Token impact</h3><div id="paths"></div>`;
+  ui("oldSwatch").style.backgroundColor=target.hex;
+  ui("baseChoice").onchange = e => simulateToken(bases[+e.target.value]);
+  ui("buttonRole").onchange = e => {state.button=tokenKey(palette[+e.target.value]); drawSimulation();};
+  ui("labelRole").onchange = e => {state.label=tokenKey(labels[+e.target.value]); drawSimulation();};
+  studio.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{
+    state.mode=+b.dataset.mode;
+    drawSimulation();
+  });
+
+  function resolve(mode,candidate,hex){
+    if (candidate===whiteOption || candidate===blackOption) return candidate;
+    const key = tokenKey(candidate);
+    const c = mode.lookup.get(key);
+    if (!c || c.rgb.a!==1) return null;
+    return mode.affected.has(key) ? {hex,rgb:cssToRGB(hex)} : c;
+  }
+  function ratio(mode,hex){
+    const a = resolve(mode,textColor,hex), b = resolve(mode,button,hex);
+    return a && b ? contrast(a.rgb,b.rgb) : null;
+  }
+  function rating(value){
+    if (value===null) return "Unavailable";
+    return `${(Math.floor(value*100)/100).toFixed(2)}:1 · ${value>=4.5?"Pass":"Fail"}`;
+  }
+  function specimen(index,hex){
+    const area = ui("surface"+index);
+    const fill = resolve(active,button,hex), ink = resolve(active,textColor,hex);
+    const value = ratio(active,hex);
+    const status = ui("result"+index);
+    status.textContent = rating(value);
+    status.dataset.pass = String(value!==null && value>=4.5);
+    ui("code"+index).textContent = fill?.hex || "—";
+    area.firstElementChild.hidden = !fill || !ink;
+    if (!fill || !ink) return;
+    const role = (name,fallback) => {
+      const c = active.colors.find(t=>t.name===name);
+      return c && resolve(active,c,hex)?.hex || fallback;
+    };
+    area.style.backgroundColor = role("bg.page","#EBEDF3");
+    const card = area.firstElementChild;
+    card.style.backgroundColor = role("bg.raised","#FFFFFF");
+    card.style.color = role("text.default","#192135");
+    const cta = card.querySelector(".cta");
+    cta.style.backgroundColor = fill.hex;
+    cta.style.color = ink.hex;
+  }
+  const candidates = new Map();
+  for (const mode of modes) {
+    for (const key of mode.affected) {
+      const c = mode.lookup.get(key);
+      if (editKey(c)!==state.key) candidates.set(key,c);
+    }
+  }
+  ui("paths").innerHTML = [target,...candidates.values()].map(c=>`
+    <div class="impactRow"><span>${esc(c.name)}<small>${esc(c.collection)}</small></span>
+    <span>${modes.filter(m=>m.affected.has(tokenKey(c))).map(m=>esc(m.name)).join(", ")}</span>
+    <span class="tracePaint"></span></div>`).join("");
+  let tone;
+  function colorAt(lightness){
+    return toHex(cssToRGB("oklch("+lightness+" "+tone.C+" "+tone.h+"rad)"));
+  }
+  function update(hex,fromSlider=false){
+    state.draft=hex.toUpperCase();
+    ui("hex").value=state.draft;
+    ui("paint").value=hex;
+    ui("hex").removeAttribute("aria-invalid");
+    ui("feedback").textContent="";
+    ui("applyColor").disabled=state.draft===target.hex;
+    if (!fromSlider) {
+      tone=oklch(cssToRGB(hex));
+      ui("tone").value=tone.L*100;
+      ui("tone").style.background=`linear-gradient(to right,${Array.from({length:11},(_,i)=>colorAt(i/10)).join(",")})`;
+    }
+    ui("toneValue").textContent=ui("tone").value+"%";
+    specimen(0,target.hex);
+    specimen(1,hex);
+    ui("newSwatch").style.backgroundColor=hex;
+    ui("proposedHex").textContent=state.draft;
+    ui("ratios").innerHTML = modes.map((m,index)=>{
+      const before=ratio(m,target.hex), after=ratio(m,hex);
+      const fill=m.lookup.get(tokenKey(button));
+      const root=fill && bases.find(c=>editKey(c)===(fill.origin || editKey(fill)));
+      const jump=root && editKey(root)!==state.key && after!==null && after<4.5;
+      return `<div class="measure"><strong>${esc(m.name)}</strong>
+        <div class="readout"><span>${rating(before)}</span> → <b data-pass="${after!==null && after>=4.5}">${rating(after)}</b></div>
+        ${jump ? `<button class="link-btn" data-jump="${index}">Edit ${esc(root.name)} →</button>` : ""}
+      </div>`;
+    }).join("");
+    for (const b of ui("ratios").querySelectorAll("[data-jump]")) {
+      b.onclick=()=>{
+        const index=+b.dataset.jump;
+        const fill=modes[index].lookup.get(tokenKey(button));
+        simulation={key:fill.origin || editKey(fill),mode:index,button:state.button,label:state.label};
+        drawSimulation();
+        studio.scrollTop=0;
+        studio.scrollIntoView({block:"nearest"});
+      };
+    }
+    for (const el of ui("paths").querySelectorAll(".tracePaint")) {
+      el.textContent = state.draft;
+      el.style.borderColor = hex;
+    }
+    const changesFill = active.affected.has(tokenKey(button));
+    const changesText = active.affected.has(tokenKey(textColor));
+    ui("adjust").disabled=changesFill===changesText || ratio(active,hex)===null;
+    if (!changesFill && !changesText) ui("feedback").textContent="This pair uses other colors in this mode.";
+  }
+  ui("paint").oninput=e=>update(e.target.value);
+  ui("tone").oninput=e=>update(colorAt(+e.target.value/100),true);
+  ui("hex").oninput=e=>{
+    const value=e.target.value.trim();
+    if (/^#?[0-9a-f]{6}$/i.test(value)) update("#"+value.replace("#",""));
+    else {
+      ui("hex").setAttribute("aria-invalid","true");
+      ui("applyColor").disabled=true;
+      ui("feedback").textContent="Enter six hex digits.";
+    }
+  };
+  ui("restore").onclick=()=>update(target.hex);
+  ui("adjust").onclick=()=>{
+    const base=oklch(cssToRGB(state.draft)).L;
+    if (ratio(active,state.draft)>=4.5) {
+      ui("feedback").textContent="This pair already passes AA for normal text.";
+      return;
+    }
+    for (let step=1;step<=1000;step++) {
+      for (const L of [base-step/1000,base+step/1000]) {
+        const hex=colorAt(Math.max(0,Math.min(1,L)));
+        if (ratio(active,hex)>=4.5) {
+          update(hex);
+          ui("feedback").textContent="Adjusted for "+active.name+". Review the other modes below.";
+          return;
+        }
+      }
+    }
+    ui("feedback").textContent="Try a different text color.";
+  };
+  ui("applyColor").onclick=()=>{
+    historyStack.push(new Map(edits));
+    const before=edits.get(state.key)?.before || target.hex;
+    if (state.draft===before) edits.delete(state.key);
+    else edits.set(state.key,{key:state.key,name:target.name,before,value:state.draft});
+    revealReport();
+    run();
+    ui("feedback").textContent="Applied to working copy. Export changes before reloading.";
+  };
+  update(state.draft);
+}
+
+
 function drawTool(){
+  ui("impact").hidden=true;
   if (!tool) return;
   if (!model) {
     studio.textContent = "Import tokens to start.";
@@ -2061,13 +2393,14 @@ function drawTool(){
   if (tool==="graph") drawGraph();
   if (tool==="contrast") drawContrast();
   if (tool==="play") drawPlayground();
+  if (tool==="simulate") drawSimulation();
 }
 function openTool(id){
   tool = id;
   closeRounds();
   hideTip(true);
   studio.hidden = !tool;
-  ui("backToView").hidden = !tool;
+  ui("backToView").hidden = !tool || tool==="simulate";
   for (const b of document.querySelectorAll("[data-tool]")) b.setAttribute("aria-pressed",b.dataset.tool===id);
   for (const b of ui("views").children) b.setAttribute("aria-selected",!tool && b.dataset.id===current);
   drawTool();
@@ -2097,6 +2430,7 @@ ui("importBtn").onclick = () => fileIn.click();
   if (!restored) sources = SAMPLE_FILES.map(f => ({ id: nextId++, ...f }));
   if (src.value.trim()) ui("imports").open = ui("pasteBox").open = true;
   resize(); run(); frame();
+  if (!restored || location.hash==="#simulate") openTool("simulate");
 })();
 })();
 
