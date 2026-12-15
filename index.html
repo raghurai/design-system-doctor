@@ -603,6 +603,162 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
 }
 @media(prefers-reduced-motion:reduce){.app *{transition:none!important}}
 
+
+/* Floating workspace */
+body{height:100dvh;overflow:hidden}
+.app{
+  --rail:clamp(228px,18vw,274px);
+  --details:clamp(280px,22.5vw,336px);
+  --edge:clamp(12px,1.4vw,24px);
+  --top:74px;
+  --glass:light-dark(#ffffffb8,#10121bbc);
+  --hair:light-dark(#28274719,#ffffff18);
+  --elevation:0 10px 40px #06042210,inset 0 1px 0 #ffffff0a;
+  --accent:light-dark(#262639,#f6f5fb);
+  --accent-ink:light-dark(#fff,#191921);
+  --muted:light-dark(#565666,#b9bac8);
+  position:relative;width:100%;height:100%;isolation:isolate;
+  background:
+    radial-gradient(ellipse 62% 85% at 22% 14%,color-mix(in oklab,var(--aura) 27%,transparent),transparent),
+    radial-gradient(ellipse 55% 72% at 83% 80%,color-mix(in oklab,var(--glow) 20%,transparent),transparent),
+    radial-gradient(ellipse 54% 55% at 58% 50%,light-dark(#fff9,#ffffff09),transparent),
+    light-dark(#ebeef5,#0e111b);
+}
+body:not(.presenting) .app{display:block}
+.app.hide-left{--rail:0px}
+.app.hide-right{--details:0px}
+.hide-left .panel,.hide-right .report{display:none}
+.topbar,.panel,.report{position:absolute;z-index:12}
+.panel,.report,.topbar h1,.topbar .actions,.switcher,.controls,.mobileDock,#rounds,.sheetTitle{
+  background:var(--glass);border:1px solid var(--hair);backdrop-filter:blur(24px) saturate(130%);
+  box-shadow:var(--elevation)
+}
+.panel,.report{top:var(--top);bottom:var(--edge);border-radius:20px;overscroll-behavior:contain;overflow:auto}
+.panel{left:var(--edge);width:var(--rail);padding:14px;gap:18px}
+.report{right:var(--edge);width:var(--details);padding:20px}
+.app .topbar{inset:14px var(--edge) auto;display:flex;justify-content:space-between;align-items:center;border:0;padding:0;background:none;pointer-events:none;flex-wrap:nowrap}
+.topbar>*{pointer-events:auto}
+.topbar h1,.switcher,.topbar .actions,.controls{border-radius:100px;height:44px;display:flex;align-items:center}
+.topbar h1{padding:0 16px 0 10px;font-size:15px;gap:8px;letter-spacing:-.035em}
+.brandMark{width:26px;height:26px}
+.topbar .actions,.switcher{padding:4px;gap:2px;flex-wrap:nowrap}
+.app .topbar button,.switcher button,.controls button{font:530 12px var(--sans);color:var(--ink);border:none;cursor:pointer;border-radius:32px;white-space:nowrap;background:transparent;min-height:34px;padding:7px 12px}
+.app .topbar :is(#left,#right,#themeBtn,#undo){width:32px;margin:0}
+.app .topbar #present,.app .topbar #export{border:0;background:transparent;padding-inline:10px}
+.app .topbar #importBtn,.app .switcher [aria-pressed=true],.controls button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.app .topbar #importBtn{padding-inline:12px}
+.app .topbar #backToView{display:none}
+.app .switcher button{padding-inline:16px;color:var(--muted)}
+.app .switcher button:hover{color:var(--ink)}
+.app .topbar .switcher button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.app .switcher button[aria-pressed=true]:hover{color:var(--accent-ink);background:var(--accent)}
+.app .panel .views{display:grid;grid-template-columns:1fr 1fr;gap:7px;overflow:visible}
+.panel .views button{position:relative;display:grid;grid-template-columns:1fr;justify-items:center;line-height:16px;gap:3px;min-width:0;padding:8px 3px;color:var(--ink);font-size:11.5px;background:var(--soft);border:1px solid var(--hair);border-radius:11px}
+.panel .views button[aria-selected=true]{background:light-dark(#ffffffc9,#ffffff1c);border-color:var(--accent);color:var(--ink)}
+.panel .views button:hover{background:light-dark(#fff9,#ffffff12)}
+.mini{height:36px;width:100%;max-width:80px;fill:currentColor;overflow:visible}
+.panel .views button small{display:none}
+.panel .views button:last-child{grid-column:1/-1;display:flex;justify-content:center;gap:10px}
+.panel .views button:last-child .mini{height:27px;width:54px}
+.panel .sec,.sectionLabel{display:block;font-size:10px;letter-spacing:.1em;margin:0 2px 10px}
+.panel .toolset{gap:1px}
+.panel .toolset button{padding:7px 8px;font-size:12.5px}
+.panel .toolset button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+#query,.studio select,.hexbox,.bench,.tile,.studio .node,#inspect,#changes,.studio .comparison section,.modeBar .actions{background:var(--soft);border-color:var(--hair)}
+#query{border-radius:12px}
+select option{background:var(--panel);color:var(--ink)}
+.cols li,.counts div,.counts,.score::before{background:transparent}
+.score{background:none}
+.score::before{inset:0;background:conic-gradient(var(--sc) calc(var(--v)*1%),var(--hair) 0);mask:radial-gradient(closest-side,transparent 82%,black 84%)}
+.report .counts{background:var(--soft)}
+.area,.source,.cols li,.measure,.impactRow{border-color:var(--hair)}
+.report .area summary{padding-block:13px}
+.report .sectionLabel{margin-top:24px}
+.report .rounds-btn{border-radius:30px}
+body:not(.presenting) .app .stage{
+  position:absolute;inset:var(--top) calc(var(--details) + var(--edge)*2) var(--edge) calc(var(--rail) + var(--edge)*2);
+  height:auto;min-height:0;overflow:hidden;background:none;order:0
+}
+.app #wrap{background:none}
+body:not(.presenting) #scene,body:not(.presenting) #labels{position:fixed;inset:0;width:100%;height:100%}
+.app .stage .controls,.app .stage .gesture,.app .stage .legend{position:relative;inset:auto;z-index:2}
+.app .stage .controls{flex-shrink:0}
+.app .stage:has(.studio:not([hidden])) #scene{visibility:hidden}
+.presenting .legend .intro{font-size:clamp(16px,2vw,22px);color:var(--ink)}
+.presenting .app .legend{max-width:900px}
+.presenting .app .mobileDock{display:none}
+.app .stage .legend{pointer-events:none}
+.paletteStrip[hidden]{display:none}
+.app .legend{margin:6px auto 0;text-align:center;max-width:620px;padding:0 12px}
+.legend .viewTitle{margin-bottom:5px;letter-spacing:-.04em}
+.legend .intro{font-size:13px;font-weight:450;color:var(--muted)}
+.legend .explain{display:none}
+.legend .explain:has(.legend-shapes){display:block}
+.app .controls{margin:0 auto 4px;padding:4px;gap:2px}
+.app .controls button{font-size:12px}
+#zoomIn,#zoomOut{font-size:19px;line-height:18px;width:34px;padding:0}
+#resetBtn{border-left:1px solid var(--hair)}
+.gesture{font-size:11.5px;margin:6px 0 12px}
+.app .stage .studio:not([hidden]){position:absolute;inset:0;overflow:auto;padding:clamp(14px,1.65vw,28px);background:var(--glass);backdrop-filter:blur(24px);border:1px solid var(--hair);border-radius:20px;visibility:visible}
+.app .stage:has(.studio:not([hidden]))>:not(.studio){visibility:hidden}
+.app .stage:has(.studio:not([hidden])) #labels{opacity:0}
+.app .stage #rounds{bottom:8px;left:50%;transform:translateX(-50%);width:min(450px,96%);max-height:60%;border-radius:18px}
+.app .stage:has(#rounds.show) .controls{visibility:hidden}
+.app .stage:has(#rounds.show) .gesture{visibility:hidden}
+.sheetTitle,.mobileDock,#veil{display:none}
+@media(min-width:1320px){
+ .switcher{position:absolute;left:50%;transform:translateX(-50%)}
+}
+@media(max-width:1319px){
+ .app .topbar #export span,.app .topbar #importBtn span{display:none}
+ .app .switcher button{padding-inline:12px}
+}
+@media(max-width:980px){
+ .app{--top:68px;--rail:0px;--details:0px;--edge:10px}
+ body:not(.presenting) .app .stage{inset:var(--top) 8px calc(78px + env(safe-area-inset-bottom));min-height:0}
+ .app .topbar{top:10px;gap:4px}
+ .app .topbar .actions{width:auto}
+ .app .topbar :is(#left,#right,#importBtn),.app .topbar .switcher{display:none}
+ .app .topbar #themeBtn{position:static}
+ .app .topbar #present span{display:none}
+ .app .topbar h1{padding:0 10px;font-size:14px;gap:6px}
+ .app .topbar #present,.app .topbar #export{width:32px;padding:6px}
+ .app .topbar .actions,.app .topbar h1{height:40px}
+ .mobileDock{display:flex;align-items:center;justify-content:space-around;position:absolute;z-index:21;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(96%,440px);padding:4px;border-radius:22px}
+ .mobileDock button{display:grid;justify-items:center;gap:4px;border-radius:17px;padding:7px 0;width:20%;border:none;background:none;color:var(--ink);font:510 11px var(--sans);cursor:pointer}
+ .mobileDock :is([aria-expanded=true],[aria-pressed=true]){background:var(--selected)}
+ .app .panel,.app .report{display:none;left:50%;transform:translateX(-50%);top:auto;bottom:calc(78px + env(safe-area-inset-bottom));width:min(96%,510px);max-height:calc(100dvh - 104px - env(safe-area-inset-bottom));overflow:auto;background:color-mix(in srgb,var(--panel) 92%,transparent);padding:0 16px 18px;z-index:20}
+ .app[data-sheet=left] .panel{display:flex}
+ .app[data-sheet=right] .report{display:block}
+ .app:is([data-sheet=left],[data-sheet=right]) #veil{display:block;position:absolute;inset:0;background:#04061959;z-index:19;border:0}
+ .sheetTitle{display:flex;position:sticky;top:0;z-index:4;justify-content:space-between;align-items:center;padding:10px 0;font-size:14px;background:var(--panel);border:0;box-shadow:none}
+ .sheetTitle button{color:var(--ink);background:var(--soft);border:0;border-radius:50%;width:34px;height:34px}
+ .app .panel .toolset{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+ .app .panel .toolset button{width:auto;white-space:normal}
+ .app .panel .source{order:0}
+ .app .panel .views button{width:100%}
+ .app .panel .views{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .app .panel .views button:last-child{grid-column:auto;display:grid;gap:3px}
+ .app .panel .views button:last-child .mini{height:36px;width:68px}
+ .app .panel .cols:not([hidden]){display:block}
+ .app .panel .source .status{display:block}
+ .app .legend{margin:6px auto}
+ .app .legend .intro{font-size:12px}
+ .app .controls{margin-bottom:0}
+ #changes,#inspect,.area{scroll-margin-top:60px}
+}
+@media(max-width:380px){
+ .app .topbar h1{font-size:12px;padding:0 7px}
+ .app .topbar .actions{gap:0}
+ .app .topbar :is(#themeBtn,#undo,#export,#present){width:28px}
+ .brandMark{width:20px}
+ .app .stage .studio:not([hidden]){padding:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .app[data-sheet] :is(.panel,.report){animation:surfaceIn .18s ease-out}
+ @keyframes surfaceIn{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+}
+
 </style>
 </head>
 <body>
@@ -615,6 +771,11 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
         <ellipse cx="18" cy="18" rx="7" ry="15" transform="rotate(120 18 18)" stroke="#ef8daf"/>
       </g><circle cx="18" cy="18" r="3.5" fill="currentColor"/>
     </svg>Design System Doctor</h1>
+    <nav class="switcher" aria-label="Workspace">
+      <button data-workspace="explore">Explore</button>
+      <button data-workspace="diagnose">Diagnose</button>
+      <button data-workspace="simulate">Simulate</button>
+    </nav>
     <div class="actions">
       <button hidden id="backToView">Back to 3D</button>
       <button id="themeBtn"></button>
@@ -626,7 +787,16 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
       <button id="importBtn">Import files</button>
     </div>
   </header>
+  <button id="veil" data-dismiss aria-label="Dismiss panel" tabindex="-1"></button>
+  <nav class="mobileDock" aria-label="Workspace">
+    <button id="sheet-left" data-symbol="play">Views</button>
+    <button data-workspace="explore" data-symbol="space3d">Explore</button>
+    <button data-workspace="simulate" data-symbol="simulate">Simulate</button>
+    <button id="sheet-right" data-symbol="ramps">Report</button>
+    <button id="mobileImport" data-symbol="importBtn">Import</button>
+  </nav>
   <aside class="panel">
+    <div class="sheetTitle">Library<button data-dismiss data-symbol="close" aria-label="Close library"></button></div>
     <div class="searchbox"><input type="search" id="query" placeholder="Search tokens" aria-label="Search tokens"><div id="matches"></div></div>
     <div><h2 class="sec">Foundations</h2>
       <div class="views" aria-orientation="vertical" role="tablist" aria-label="View" id="views"></div>
@@ -687,6 +857,8 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
     <p class="gesture">Drag to orbit   ·   Scroll to zoom   ·   Shift + drag to pan   ·   Click to inspect</p>
     <div class="controls">
 
+      <button id="zoomOut" aria-label="Zoom out">−</button>
+      <button id="zoomIn" aria-label="Zoom in">+</button>
       <button type="button" id="spinBtn" aria-pressed="false">Rotate</button>
       <button type="button" id="resetBtn">Reset view</button>
     </div>
@@ -695,6 +867,7 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
     <section id="rounds" aria-live="polite" aria-label="Guided rounds"></section>
   </main>
   <aside class="report">
+    <div class="sheetTitle">Inspector<button data-dismiss data-symbol="close" aria-label="Close inspector"></button></div>
     <div id="impact" hidden></div>
     <div id="changes" aria-live="polite"></div>
     <div id="inspect"></div>
@@ -1329,6 +1502,7 @@ function goRound(n){
     ${item.fix ? `<p class="r-rx"><b>What to do:</b> ${item.fix}</p>` : ""}
     <div class="r-nav">${item.patch?.length && !preview ? '<button id="tryFix">Preview fix</button>' : ""}<button type="button" id="rPrev" ${roundAt === 0 ? "disabled" : ""}>Back</button><button type="button" class="primary" id="rNext">${roundAt === rounds.length - 1 ? "Finish" : "Next"}</button></div>`;
   card.classList.add("show");
+  syncMode();
   card.scrollIntoView({block:"nearest"});
   if (ui("tryFix")) ui("tryFix").onclick = () => reviewFix(item,view);
   document.getElementById("rClose").onclick = closeRounds;
@@ -1338,6 +1512,7 @@ function goRound(n){
 }
 function closeRounds(){
   roundAt = -1;
+  syncMode();
   const card = document.getElementById("rounds"); if (card) card.classList.remove("show");
   document.querySelectorAll("#insights li.active").forEach(l => l.classList.remove("active"));
 }
@@ -1703,9 +1878,13 @@ function showView(id){
   resetView();
 }
 
+function framingScale(aspect){
+  const fit = current==="space3d" ? 0.96 : 1.25;
+  return Math.max(1,fit/aspect);
+}
 function resetView(){
   if (!preset) return;
-  orbit.theta = preset.theta; orbit.phi = preset.phi; orbit.radius = preset.radius * Math.max(1, 1.25 / camera.aspect);
+  orbit.theta = preset.theta; orbit.phi = preset.phi; orbit.radius = preset.radius * framingScale(camera.aspect);
   orbit.target.set(...preset.target);
 }
 
@@ -1713,7 +1892,7 @@ function renderTabs(){
   const nav = document.getElementById("views");
   nav.innerHTML = ORDER.map(id => {
     const n = model ? VIEWS[id].count(model) : 0;
-    return `<button role="tab" type="button" data-id="${id}" aria-selected="${id === current}">${icon(id)}${VIEWS[id].title}<small>${n}</small></button>`;
+    return `<button role="tab" type="button" data-id="${id}" aria-selected="${id === current}">${thumbnail(id)}${VIEWS[id].title}<small>${n}</small></button>`;
   }).join("");
   nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { openTool(""); showView(b.dataset.id); stage.scrollIntoView({block:"nearest"}); }));
 }
@@ -1868,10 +2047,20 @@ function hideTip(force){
 function resize(){
   if (!renderer) return;
   const w = wrap.clientWidth, h = wrap.clientHeight;
-  const oldScale = Math.max(1,1.25/camera.aspect);
+  const oldScale = framingScale(camera.aspect);
   if (!w || !h) return;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  orbit.radius *= Math.max(1,1.25/camera.aspect)/oldScale;
+  // Keep the focal point between the panels while rendering through the glass.
+  const rect = wrap.getBoundingClientRect();
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  renderer.setSize(width, height, false);
+  if (tour) {
+    camera.clearViewOffset();
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+  } else {
+    camera.setViewOffset(w,h,-rect.left,-rect.top,width,height);
+  }
+  orbit.radius *= framingScale(camera.aspect)/oldScale;
 }
 new ResizeObserver(resize).observe(wrap);
 
@@ -1883,7 +2072,7 @@ function frame(){
   applyCamera();
   if (tool || (tour && tour.index===tour.slides.length)) return;
   renderer.render(scene, camera);
-  const w = wrap.clientWidth, h = wrap.clientHeight;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
   const occupied = [];
   for (const l of labels) {
     pv.copy(l.pos).project(camera);
@@ -2058,9 +2247,12 @@ function run(problems = [], added = 0){
   ui("inspect").replaceChildren();
   closeRounds();
   updateModel(problems,added);
+  workspaceColors();
   searchTokens();
   drawTool();
   renderChanges();
+  if (compact.matches && (status.classList.contains("err") || !model)) openSheet("left");
+  else if (compact.matches && workspace.dataset.sheet==="left") openSheet("");
   if (tool) for (const b of ui("views").children) b.setAttribute("aria-selected","false");
 }
 function updateModel(problems,added){
@@ -2246,13 +2438,100 @@ ui("export").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href),1000);
 };
 
+
+/* Derive the atmosphere and view thumbnails from the loaded system. */
+const workspace = document.querySelector(".app");
+const compact = matchMedia("(max-width: 980px)");
+const library = document.querySelector(".panel");
+const report = document.querySelector(".report");
+function workspaceColors(){
+  const colors = (model?.baseColors || []).filter(c=>c.ok.C>.035 && c.ok.L>.23 && c.ok.L<.88);
+  const accents = colors.slice().sort((a,b)=>b.ok.C-a.ok.C);
+  const first = accents[0];
+  const second = accents.find(c=>Math.cos(c.ok.h-first.ok.h)<.25);
+  workspace.style.setProperty("--aura",first?.hex || "#645abf");
+  workspace.style.setProperty("--glow",second?.hex || first?.hex || "#3a8eaa");
+}
+function thumbnail(id){
+  const colors=model?.baseColors || [];
+  const series=colors.filter(c=>c.ok.C>.08).sort((a,b)=>a.ok.h-b.ok.h);
+  const palette=series.length ? series : colors;
+  const hue=i=>palette[Math.floor(i*palette.length/7)]?.hex || "currentColor";
+  const bars=(values,fill)=>values.map((v,i)=>`<rect x="${5+i*10}" y="${34-v}" width="7" height="${v}" rx="1.6" fill="${fill(i)}"/>`).join("");
+  let drawing="";
+  if (id==="space3d") {
+    drawing='<ellipse cx="40" cy="27" rx="32" ry="10" stroke="currentColor" fill="none" opacity=".25"/>';
+    for (let i=0;i<7;i++) {
+      const x=12+i*9, y=[19,11,24,7,15,26,13][i];
+      drawing+=`<path d="M${x} ${y}V31" stroke="currentColor" opacity=".25"/><circle cx="${x}" cy="${y}" r="4.5" fill="${hue(i)}"/>`;
+    }
+  } else if (id==="ramps") {
+    const family=model?.families.find(f=>f.items.length>=5);
+    drawing=bars([29,26,23,19,15,11,7],i=>family?.items[Math.floor(i*family.items.length/7)].c.hex || hue(i));
+  } else if (id==="modes") {
+    drawing='<circle cx="28" cy="20" r="15" fill="#f5f3ef"/><circle cx="51" cy="20" r="15" stroke="#878994" fill="#252638"/><path d="M40 11Q33 20 40 29Q47 20 40 11" fill="#9e98cc"/>';
+  } else if (id==="spacing") {
+    drawing=bars([3,5,8,12,17,23,31],()=> "currentColor");
+  } else if (id==="type") {
+    drawing='<text x="9" y="31" font-size="32" font-family="Georgia">A</text><text x="35" y="31" font-size="23">a</text><text x="54" y="31" font-size="14">a</text>';
+  } else {
+    drawing=[0,1,2].map(i=>`<rect x="${5+24*i}" y="${id==="shadow"?10-i*3:10}" width="20" height="20" rx="${id==="shadow"?4:i*4+1}" fill="currentColor" opacity="${.55+i*.21}" style="${id==="shadow"?`filter:drop-shadow(0 ${i*3+2}px 2px #0007)`:""}"/>`).join("");
+  }
+  return `<svg aria-hidden="true" viewBox="0 0 80 40" class="mini">${drawing}</svg>`;
+}
+
+function openSheet(side){
+  workspace.dataset.sheet=side;
+  for (const name of ["left","right"]) ui("sheet-"+name).setAttribute("aria-expanded",side===name);
+  if (side) (side==="left"?library:report).scrollTop=0;
+}
+function syncPanels(){
+  openSheet("");
+  for (const side of ["left","right"]) {
+    const hidden=!compact.matches && ui(side).getAttribute("aria-pressed")==="false";
+    workspace.classList.toggle("hide-"+side,hidden);
+  }
+}
+compact.addEventListener("change",syncPanels);
+function syncMode(){
+  const mode=tool==="simulate"?"simulate":roundAt>=0?"diagnose":tool?"":"explore";
+  for (const b of document.querySelectorAll("[data-workspace]")) b.setAttribute("aria-pressed",String(b.dataset.workspace===mode));
+}
+for (const b of document.querySelectorAll("[data-workspace]")) b.onclick=()=>{
+  if (b.dataset.workspace==="simulate") return openTool("simulate");
+  openTool("");
+  if (b.dataset.workspace==="diagnose") {
+    revealReport();
+    if (rounds.length) goRound(0);
+    else report.scrollTop=0;
+  }
+};
+for (const side of ["left","right"]) {
+  ui("sheet-"+side).onclick=()=>openSheet(workspace.dataset.sheet===side?"":side);
+}
+for (const b of document.querySelectorAll("[data-dismiss]")) b.onclick=()=>openSheet("");
+ui("mobileImport").onclick=()=>ui("fileIn").click();
+ui("zoomIn").onclick=()=>zoomBy(.82);
+ui("zoomOut").onclick=()=>zoomBy(1/.82);
+function zoomBy(scale){
+  setSpin(false);
+  orbit.radius=Math.max(60,Math.min(4000,orbit.radius*scale));
+}
+document.addEventListener("keydown",event=>{
+  if (event.key==="Escape" && workspace.dataset.sheet) openSheet("");
+});
+for (const b of document.querySelectorAll("[data-symbol]")) b.insertAdjacentHTML("afterbegin", icon(b.dataset.symbol));
+syncPanels();
+
+
 function togglePanel(side){
   const hidden = document.querySelector(".app").classList.toggle("hide-"+side);
   ui(side).setAttribute("aria-pressed",String(!hidden));
 }
 for (const side of ["left","right"]) ui(side).onclick = () => togglePanel(side);
 function revealReport(){
-  if (document.querySelector(".hide-right")) togglePanel("right");
+  if (compact.matches) openSheet("right");
+  else if (document.querySelector(".hide-right")) togglePanel("right");
 }
 function tokenInfo(t){
   const c = classify(t);
@@ -2276,7 +2555,8 @@ document.addEventListener("keydown", e => {
   if (tour) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==="k") {
     e.preventDefault();
-    if (document.querySelector(".hide-left")) togglePanel("left");
+    if (compact.matches) openSheet("left");
+    else if (document.querySelector(".hide-left")) togglePanel("left");
     ui("query").focus();
   }
 });
@@ -2498,7 +2778,8 @@ function drawSimulation(){
     bases.find(c=>c.name==="color.blue.500") || bases.find(c=>c.aliases?.length) || bases[0];
   ui("exitSim").onclick = () => {
     openTool("");
-    if (target) focusToken(target);
+    const token = target && model.tokens.find(t=>editKey(t)===editKey(target));
+    if (token) focusToken(token);
   };
   if (preview || !target) {
     studio.insertAdjacentHTML("beforeend",preview ? "<p>Apply or cancel the open fix to simulate another change.</p>" : "<p>Import an opaque base color to simulate a change.</p>");
@@ -2952,6 +3233,7 @@ function drawTool(){
   if (tool==="simulate") drawSimulation();
 }
 function openTool(id){
+  openSheet("");
   tool = id;
   closeRounds();
   hideTip(true);
@@ -2986,6 +3268,7 @@ ui("importBtn").onclick = () => fileIn.click();
   if (!restored) sources = SAMPLE_FILES.map(f => ({ id: nextId++, ...f }));
   if (src.value.trim()) ui("imports").open = ui("pasteBox").open = true;
   resize(); run(); frame();
+  syncMode();
   if (location.hash==="#simulate") openTool("simulate");
 })();
 })();
