@@ -8,12 +8,13 @@
 <meta name="description" content="Drop in your Figma variable exports or design tokens and see your whole design system as one 3D shape instead of a pile of files, then get suggestions on what to improve.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&amp;display=swap">
 <style>
 :root{
-  --bg:#E7EAEE; --panel:#F8F9FB; --field:#FFFFFF; --ink:#18202D; --muted:#5A6476;
-  --line:#CBD2DC; --accent:#2F4FE0; --accent-ink:#FFFFFF; --flag:#B5530A; --scene-line:#8E98A9;
+  --bg:#F5F6FA; --panel:#FFFFFF; --field:#F8F9FC; --ink:#171923; --muted:#5D6375;
+  --line:#E1E3EB; --accent:#5143C8; --accent-ink:#FFFFFF; --flag:#B5530A; --scene-line:#8E98A9;
   --tip:#FFFFFF; --shadow:0 8px 28px rgba(24,32,45,.16);
-  --sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
+  --sans:Inter,-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto,Arial,sans-serif;
   --serif:ui-serif, "New York", Georgia, "Times New Roman", serif;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -22,14 +23,16 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#11151C; --panel:#181D26; --field:#0F131A; --ink:#E5E9F0; --muted:#8E98AA;
-    --line:#2A3140; --accent:#8FA2FF; --accent-ink:#0E1424; --flag:#F0A55A; --scene-line:#4C566A;
+    --bg:#0E0F14; --panel:#16171D; --field:#101116; --ink:#F1F1F6; --muted:#A1A4B3;
+    --line:#2C2E39; --accent:#B3A5FF; --accent-ink:#1D153B; --flag:#FFB36E; --scene-line:#747A92;
     --tip:#1E2430; --shadow:0 10px 32px rgba(0,0,0,.45);
   }
 }
+:root[data-theme="light"]{color-scheme:light}
 :root[data-theme="dark"]{
-  --bg:#11151C; --panel:#181D26; --field:#0F131A; --ink:#E5E9F0; --muted:#8E98AA;
-  --line:#2A3140; --accent:#8FA2FF; --accent-ink:#0E1424; --flag:#F0A55A; --scene-line:#4C566A;
+  color-scheme:dark;
+  --bg:#0E0F14; --panel:#16171D; --field:#101116; --ink:#F1F1F6; --muted:#A1A4B3;
+  --line:#2C2E39; --accent:#B3A5FF; --accent-ink:#1D153B; --flag:#FFB36E; --scene-line:#747A92;
   --tip:#1E2430; --shadow:0 10px 32px rgba(0,0,0,.45);
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -273,7 +276,6 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
   .source{order:0}
   .topbar button{font-size:12px;padding:6px 8px}
   .topbar .actions{gap:4px}
-  #importBtn{display:none}
   .status{margin:4px 0}
 }
 
@@ -394,14 +396,228 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
 
 
 .stage:has(#summarySlide:not([hidden])) #wrap,.stage:has(#summarySlide:not([hidden])) .legend{display:none}
+
+/* Workspace chrome */
+.glyph{width:17px;height:17px;flex:none;vertical-align:middle}
+.app{--soft:color-mix(in srgb,var(--ink) 5%,transparent);--selected:color-mix(in srgb,var(--accent) 14%,var(--panel));--mono:ui-monospace,Consolas,monospace;letter-spacing:-.012em}
+.app :is(button,summary,input,select){transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+.app button:enabled:active{transform:translateY(1px)}
+.app button:disabled{cursor:default}
+.topbar{padding:13px 20px;gap:12px}
+.topbar h1{display:flex;align-items:center;gap:10px;font:650 18px var(--sans);letter-spacing:-.045em;white-space:nowrap}
+.brandMark{width:31px;height:31px}
+.topbar .actions{gap:6px}
+.app .topbar button:not([hidden]),.controls button,.sim-title button,#adjust,.cta{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.app .topbar button{background:none;border:1px solid transparent;padding:8px 10px;min-height:35px;font-size:13px;font-weight:550;color:var(--muted)}
+.app .topbar :is(#left,#right,#themeBtn,#undo){width:35px;padding:0}
+:is(#left,#right,#undo) span{display:none}
+.app .topbar button[aria-pressed=true],.app .topbar button:enabled:hover,.controls button:hover{background:var(--soft);color:var(--ink)}
+.app .topbar #present,.app .topbar #export{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.app .topbar :is(#present,#export):enabled:hover{background:var(--soft)}
+.app .topbar #importBtn{background:var(--accent);color:var(--accent-ink);padding-inline:14px}
+#themeBtn{margin-right:6px}
+.panel,.report,.studio{scrollbar-color:var(--line) transparent;scrollbar-width:thin}
+.panel{padding:18px 12px;gap:20px}
+.panel>div,.panel>section{flex:none}
+.searchbox{position:relative}
+.searchbox>.glyph{position:absolute;left:11px;top:10px;color:var(--muted)}
+#query{background:var(--bg);padding:9px 8px 9px 35px;height:37px;font-size:13px}
+#query::placeholder{color:var(--muted)}
+.sec,.sectionLabel{font:600 10.5px var(--sans);letter-spacing:.095em;text-transform:uppercase;color:var(--muted);margin:0 10px 9px}
+.panel :is(.views,.toolset) button{display:flex;align-items:center;justify-content:flex-start;font-size:13px;gap:10px;font-weight:500;color:var(--muted);line-height:20px;border-radius:8px}
+.views button small{font:11px var(--mono);margin-left:auto;opacity:1}
+.panel :is(.views,.toolset) button:hover{color:var(--ink);background:var(--soft)}
+.panel :is(.views button[aria-selected=true],.toolset button[aria-pressed=true]){background:var(--selected);color:var(--accent);font-weight:600}
+.source{border-top:1px solid var(--line);padding:14px 4px 0}
+#imports>summary{font-size:13px}
+.cols{border:0;border-radius:0;margin-top:8px}
+.cols li{padding:10px 0}
+.c-top{align-items:center}
+.c-name{font-size:13px}
+.c-meta,.status,.c-mode,.c-mode select,.drop-hint{font-size:12px}
+.c-top button{padding:2px;color:var(--muted)}
+.c-top button:hover{color:var(--flag)}
+.c-top .glyph{width:14px;height:14px}
+.report{padding:22px 19px}
+.report .insights h2,#impact h2{font:630 19px var(--sans);letter-spacing:-.04em;margin:0 0 20px}
+.report-head{gap:16px;margin:0 0 16px}
+.score{width:78px;height:78px}
+.score b{font-size:26px;letter-spacing:-.05em;padding-bottom:8px}
+.score small{bottom:12px;font:10px var(--mono)}
+.verdict{color:var(--muted);font-size:13px}
+.verdict b{font:600 15px var(--sans);color:var(--ink);letter-spacing:-.02em;margin-bottom:5px}
+.insights>.hint{font-size:12px;margin:0 0 12px}
+.rounds-btn{font-size:13px;font-weight:600;padding:11px;margin-bottom:20px}
+.counts{gap:0;background:var(--soft);border:0;padding:12px 0;border-radius:10px}
+.counts div{padding:0;background:none}
+.counts div+div{border-left:1px solid var(--line)}
+.counts b{font-weight:600;font-size:16px}
+.counts span{font-size:10px}
+.area{border:0;border-bottom:1px solid var(--line);padding:0;border-radius:0;margin:0}
+.area summary{margin:0;padding:14px 0;font-size:13px}
+.area summary strong{font-weight:540}
+.area summary::before,.area[open] summary::before{content:none}
+.area summary .glyph{width:14px;height:14px;color:var(--muted)}
+.area[open] summary .glyph{transform:rotate(90deg)}
+.area .pill{min-width:23px;text-align:center;font-weight:550}
+.area .pill.ok{color:light-dark(#08754a,#72d7ab);background:transparent}
+.area .pill.crit{color:light-dark(#ba2c40,#ff909b)}
+.sectionLabel{margin:24px 0 3px}
+.stage{background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--accent) 6%,var(--bg)),var(--bg) 73%)}
+#wrap{background-image:radial-gradient(color-mix(in srgb,var(--muted) 15%,transparent) .7px,transparent .9px);background-size:22px 22px}
+.legend{margin:26px 30px 0;line-height:1.55}
+.legend .viewTitle,.studio h2,.sim-title h2,#tour h2{display:block;font:620 clamp(23px,2vw,32px)/1.18 var(--sans);letter-spacing:-.045em;color:var(--ink)}
+.legend .viewTitle{margin-bottom:8px}
+.legend .intro{font-size:13px;margin-bottom:2px;font-weight:500}
+.legend .explain{font-size:12px}
+.gesture{font-size:12px;text-align:center;margin:10px 10px 12px;color:var(--muted)}
+.controls{padding:4px;gap:2px;align-self:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 12px #0000000a;margin-bottom:20px}
+.controls button{background:none;border:0;font-weight:500}
+.controls button[aria-pressed=true]{background:var(--selected)}
+.lbl{font-family:var(--mono);font-size:11px}
+.lbl.mark{border-radius:50%;background:light-dark(#b64800,#ffae59);color:light-dark(white,#261301);box-shadow:0 0 0 2px var(--bg),0 0 0 5px #ffac511f}
+.studio{padding:clamp(18px,2.2vw,36px) max(clamp(18px,2.2vw,36px),calc((100% - 1000px)/2))}
+.studio p{font-size:14px;line-height:1.6}
+.studio select,.studio input{font-size:13px}
+.studio select{height:39px}
+.studio label{font-weight:500;font-size:12px;gap:6px}
+.studio button{font-weight:520}
+.sim-title{margin-bottom:20px}
+.sim-title button{font-size:13px}
+.bench{padding:18px;border-radius:14px}
+.editor{grid-template-columns:minmax(0,1fr) minmax(142px,28%)}
+.editor select,.hexbox{height:40px}
+.paletteStrip:not([hidden]){display:flex;gap:3px;margin:14px 0 0;border-radius:8px}
+.paletteStrip button{position:relative;flex:1;height:34px;min-width:0;cursor:pointer;border:none;border-radius:4px;box-shadow:inset 0 0 0 1px #8882}
+.paletteStrip button:first-child{border-radius:8px 4px 4px 8px}
+.paletteStrip button:last-child{border-radius:4px 8px 8px 4px}
+.paletteStrip button:hover{transform:translateY(-2px)}
+.paletteStrip [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px;z-index:1}
+.paletteStrip [aria-pressed=true]::after{content:"";display:block;width:7px;height:7px;background:white;border:1px solid #0004;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.tone{margin:16px 0}
+.tone output,.caption code,.tracePaint,.readout{font-family:var(--mono)}
+.tone output{font-size:12px}
+#tone{height:10px}
+#applyColor{font-weight:600}
+#adjust .glyph{color:var(--accent)}
+.modeBar{margin:20px 0 12px}
+.modeBar strong{font-size:16px;font-weight:600;letter-spacing:-.025em}
+.modeBar .actions{padding:3px;gap:2px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.modeBar .actions button{background:none;border:none;font-size:12px;color:var(--muted);border-radius:6px}
+.modeBar .actions button[aria-pressed=true]{background:var(--selected);color:var(--accent)}
+.comparison{gap:14px}
+.caption,.testResult{font-size:12px;padding:10px 14px}
+.testResult,.readout b{font-weight:550}
+.sampleSurface{padding:20px;background-image:radial-gradient(#81859832 .8px,transparent 1px);background-size:14px 14px;box-shadow:inset 0 0 0 1px #7c818920}
+.invite{border-radius:14px;padding:18px;box-shadow:0 7px 20px #18233d14,0 1px 4px #18233d0b,0 0 0 1px #66708522}
+.invite strong{letter-spacing:-.035em;font-weight:630}
+.cta{display:flex;padding:8px;font-size:13px;font-weight:600}
+.cta .glyph{width:16px;height:16px}
+.people span{width:33px;height:33px;font-weight:650}
+#impact h3{font-size:14px;font-weight:620;margin-top:20px}
+#impact small{font-size:12px}
+.paintCompare{height:88px;gap:1px}
+.measure strong{display:block;font-size:13px;font-weight:580;margin-bottom:5px}
+.readout{font-size:12px;letter-spacing:-.04em}
+#impact .impactRow{font-size:13px;padding:12px 0}
+.tracePaint{font-size:12px;border-radius:3px}
+#impact{margin-bottom:20px}
+@media(min-width:861px) and (max-height:820px){
+ .panel{gap:15px;padding-top:14px}
+ .panel .views button,.panel .toolset button{padding-block:6px}
+ .studio{padding-top:20px}
+ .sampleSurface{padding:15px}
+ .invite{padding:14px 16px}
+ .bench{padding:14px 16px}
+ .modeBar{margin-top:14px}
+ .sim-title{margin-bottom:14px}
+}
+@media(max-width:1080px){
+ .panel{padding-inline:9px}
+ .report{padding-inline:14px}
+ .app .topbar button{padding-inline:8px}
+ .topbar{padding-inline:14px}
+ .topbar .actions{gap:3px}
+ .topbar #export span,.topbar #importBtn span{display:none}
+ .legend{margin:18px 18px 0}
+ .studio{padding:16px}
+}
+@media(max-width:860px){
+ .panel{padding:10px 12px;gap:6px}
+ .topbar{padding:10px 12px;gap:6px}
+ .topbar h1{font-size:17px}
+ .app .topbar button{min-height:32px}
+ .app .topbar #importBtn{padding-inline:9px}
+ .app .topbar .actions{gap:3px}
+ .panel .views,.panel .toolset{scrollbar-width:none}
+ .panel :is(.views,.toolset) button{font-size:12px;gap:6px;padding:7px 9px}
+ .panel .views small{display:none}
+ .source{padding:6px 0 0}
+ .source .cols li{padding:5px 8px;min-width:145px;border-top:0}
+ .source .cols li+li{border-left:1px solid var(--line)}
+ .source .c-mode{margin-top:4px}
+ .source .status{font-size:11px}
+ .source{order:0}
+ .legend .explain{display:none}
+ .controls{margin-bottom:14px}
+ .studio:not([hidden]){position:relative;overflow:visible}
+ .stage:has(.studio:not([hidden])){height:auto;min-height:0}
+ .stage:has(.studio:not([hidden]))>:not(.studio){position:absolute;visibility:hidden}
+ .report{padding:20px}
+ .studio{padding:18px 14px}
+ .studio .bench{padding:14px}
+}
+@media(max-width:600px){
+ .app .topbar .actions{width:100%;justify-content:space-between}
+ .app .topbar #backToView{font-size:12px}
+ #themeBtn{position:absolute;right:12px;top:8px;margin:0}
+ .app .topbar #present{font-size:12px}
+ .topbar .actions{flex-wrap:nowrap}
+ .app .topbar #left,.app .topbar #right,.app .topbar #undo{width:30px}
+ .app .topbar #importBtn{padding-inline:7px}
+ .app .topbar #export{padding-inline:6px}
+ .studio .sim-title{margin-bottom:14px}
+ .panel .source{border:0;padding:0}
+}
+@container (max-width:490px){
+ .editor{grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+ .hexbox{gap:4px;padding-inline:5px}
+ #hex{font-size:12px}
+ #paint{width:24px}
+ .comparison{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .sampleSurface{padding:9px;min-height:auto}
+ .invite{padding:10px}
+ .invite strong{font-size:14px}
+ .invite small{font-size:10px}
+ .people span{width:25px;height:25px;font-size:9px}
+ .invite .cta{font-size:11px;gap:4px;padding:7px 3px}
+ .invite .cta .glyph{display:none}
+ .caption,.testResult{padding:8px;font-size:11px}
+ .caption code{font-size:10px}
+ .caption{flex-wrap:wrap;gap:3px}
+ .bench .actions{gap:5px}
+ .bench .actions button{font-size:12px;padding:7px}
+}
+@container (max-width:335px){
+ .comparison,.editor{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.app *{transition:none!important}}
+
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
-    <h1>Design System Doctor</h1>
+    <h1><svg class="brandMark" viewBox="0 0 36 36" aria-hidden="true">
+      <g fill="none" stroke-width="3.5">
+        <ellipse cx="18" cy="18" rx="7" ry="15" stroke="#9482ff"/>
+        <ellipse cx="18" cy="18" rx="7" ry="15" transform="rotate(60 18 18)" stroke="#57c4d5"/>
+        <ellipse cx="18" cy="18" rx="7" ry="15" transform="rotate(120 18 18)" stroke="#ef8daf"/>
+      </g><circle cx="18" cy="18" r="3.5" fill="currentColor"/>
+    </svg>Design System Doctor</h1>
     <div class="actions">
       <button hidden id="backToView">Back to 3D</button>
+      <button id="themeBtn"></button>
       <button id="left" aria-pressed="true">Library</button>
       <button id="right" aria-pressed="true">Report</button>
       <button id="undo" disabled>Undo</button>
@@ -411,7 +627,7 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
     </div>
   </header>
   <aside class="panel">
-    <div><input type="search" id="query" placeholder="Search tokens" aria-label="Search tokens"><div id="matches"></div></div>
+    <div class="searchbox"><input type="search" id="query" placeholder="Search tokens" aria-label="Search tokens"><div id="matches"></div></div>
     <div><h2 class="sec">Foundations</h2>
       <div class="views" aria-orientation="vertical" role="tablist" aria-label="View" id="views"></div>
     </div>
@@ -425,7 +641,7 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
       </div>
     </div>
     <section class="source" aria-label="Your tokens">
-      <details id="imports"><summary>Import tokens</summary>
+      <details id="imports"><summary>Collections &amp; import</summary>
       <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add token files" aria-describedby="drop-hint">
         <div class="drop-copy">
           <p class="drop-title">Drop Figma variable exports</p>
@@ -468,9 +684,9 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
     </div>
     <section class="studio" id="studio" hidden></section>
     <div class="empty" id="empty"><p id="emptyText"></p></div>
-    <p class="gesture">Drag to orbit. Scroll to zoom. Shift-drag to pan. Click a token to pin it.</p>
+    <p class="gesture">Drag to orbit   ·   Scroll to zoom   ·   Shift + drag to pan   ·   Click to inspect</p>
     <div class="controls">
-      <button type="button" id="themeBtn" aria-label="Switch to light theme">Light</button>
+
       <button type="button" id="spinBtn" aria-pressed="false">Rotate</button>
       <button type="button" id="resetBtn">Reset view</button>
     </div>
@@ -1036,22 +1252,21 @@ function renderInsights(m){
   m.score = score;
   const sick = areas.filter(a => a.st[0] !== "ok").map(a => a.title.toLowerCase());
   const head = score >= 85 ? "In good health" : score >= 65 ? "Mostly healthy" : "Needs treatment";
-  const where = sick.length > 1 ? sick.slice(0, -1).join(", ") + " and " + sick[sick.length - 1] : sick[0];
-  const line = rounds.length ? `${rounds.length} finding${rounds.length > 1 ? "s" : ""} to look at, in ${where}.` : "Nothing needs attention right now.";
+  const line = rounds.length ? `${rounds.length} finding${rounds.length > 1 ? "s" : ""} across ${sick.length} area${sick.length===1?"":"s"}.` : "Nothing needs attention right now.";
   const sc = score >= 85 ? "#2FA36B" : score >= 65 ? "var(--flag)" : "#E5484D";
   el.innerHTML = `<h2>Checkup report</h2>
     <div class="report-head"><div class="score" style="--v:${score};--sc:${sc}" role="img" aria-label="Health score ${score} out of 100"><b>${score}</b><small>/100</small></div>
     <p class="verdict"><b>${head}</b>${line}</p></div>
     <p class="hint">${flags} flags × −7 · ${gaps} gap${gaps===1?"":"s"} × −3</p>
-    ${rounds.length ? `<button class="rounds-btn" id="roundsBtn" type="button">Walk me through it →</button>` : ""}
+    ${rounds.length ? `<button class="rounds-btn" id="roundsBtn" type="button">Review findings →</button>` : ""}
     <div class="counts">
       <div><b>${m.baseColors.length}</b><span>colors</span></div>
       <div><b>${m.space.length}</b><span>spacing</span></div>
       <div><b>${new Set(m.type.map(t => t.px)).size}</b><span>type sizes</span></div>
       <div><b>${m.radius.length}</b><span>radii</span></div>
       <div><b>${m.shadow.length}</b><span>shadows</span></div>
-    </div>` +
-    areas.map(({ title, items, st }) => `<details class="area finding-group"><summary class="area-h"><strong>${title}</strong><span class="pill ${st[0]}">${items.filter(i=>i.flag||i.gap).length || "Healthy"}</span></summary><ul>${items.map(i => {
+    </div><h3 class="sectionLabel">Findings by area</h3>` +
+    areas.map(({ title, items, st }) => `<details class="area finding-group"><summary class="area-h"><strong>${title}</strong><span class="pill ${st[0]}">${items.filter(i=>i.flag||i.gap).length || "Healthy"}</span>${icon("chevron")}</summary><ul>${items.map(i => {
       const isRound = i.round !== undefined;
       return `<li class="${i.flag ? "flag" : i.gap ? "gap" : ""}${isRound ? " issue" : ""}"${isRound ? ` data-round="${i.round}" tabindex="0"` : ""}><span>${i.t}${i.fix ? `<span class="fix"><b>What to do:</b> ${i.fix}</span>` : ""}</span></li>`;
     }).join("")}</ul></details>`).join("");
@@ -1191,7 +1406,23 @@ function oklchGuides(maxC, K, H){
   rings.forEach((c, i) => { group.add(ring(c * K, 0, i === rings.length - 1 ? 0.55 : 0.3)); label(`C ${c}`, c * K + 4, 0, 4, "axis"); });
   const R = rings[rings.length - 1] * K, sp = [];
   for (let d = 0; d < 360; d += 30) { const a = d * Math.PI / 180; sp.push(new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.cos(a) * R, 0, -Math.sin(a) * R)); }
-  group.add(segs(sp, 0.16));
+  group.add(segs(sp, 0.24));
+  // Hue ticks share the angular scale of the OKLCH token positions.
+  const ticks = [], colors = [];
+  for (let degree=0;degree<360;degree+=2) {
+    const angle=degree*Math.PI/180;
+    const rgb=cssToRGB(`oklch(72% 0.16 ${degree})`);
+    const tint = new THREE.Color(rgb.r,rgb.g,rgb.b).convertSRGBToLinear();
+    const length=degree%30===0?8:degree%10===0?5:2.5;
+    for (const distance of [R+2,R+2+length]) {
+      ticks.push(Math.cos(angle)*distance,0,-Math.sin(angle)*distance);
+      colors.push(tint.r,tint.g,tint.b);
+    }
+  }
+  const graduations = new THREE.BufferGeometry();
+  graduations.setAttribute("position",new THREE.Float32BufferAttribute(ticks,3));
+  graduations.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+  group.add(new THREE.LineSegments(graduations,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.85})));
   [0, 90, 180, 270].forEach(d => { const a = d * Math.PI / 180; label(`${d}°`, Math.cos(a) * (R + 22), 0, -Math.sin(a) * (R + 22), "axis"); });
   return R;
 }
@@ -1206,11 +1437,11 @@ const okPos = (ok, K, H) => new THREE.Vector3(Math.cos(ok.h) * ok.C * K, ok.L * 
 const VIEWS = {
   space3d: {
     title: "Color space", count: m => m.baseColors.length,
-    legend: "OKLCH perceptual space. Height is lightness, distance from the center is chroma, and the angle around the axis is hue.",
+    legend: "OKLCH · Height shows lightness, distance from the center shows chroma, and angle shows hue.",
     empty: "No color tokens found. Colors are read from tokens typed color or with hex, rgb(), hsl() or oklch() values.",
     build(m){
       const K = 420, H = 170, base = m.baseColors;
-      const r = base.length > 140 ? 2.6 : base.length > 70 ? 3.4 : 4.4;
+      const r = base.length > 140 ? 2.8 : base.length > 70 ? 3.8 : 5.4;
       const maxC = Math.max(0.3, ...base.map(c => c.ok.C));
       const drops = [];
       for (const c of base) {
@@ -1220,9 +1451,9 @@ const VIEWS = {
         mark(c.name, x, y + r + 3, z);
         drops.push(new THREE.Vector3(x, y, z), new THREE.Vector3(x, 0, z));
       }
-      group.add(segs(drops, 0.28));
+      group.add(segs(drops, 0.35));
       const R = oklchGuides(maxC, K, H);
-      return { target: [0, H * 0.45, 0], theta: 0.75, phi: 1.08, radius: R * 2.6 + 160 };
+      return { target: [0, H * 0.32, 0], theta: 0.75, phi: 1.08, radius: R * 2.45 + 146 };
     }
   },
   ramps: {
@@ -1420,7 +1651,7 @@ VIEWS.shadow = {
   }
 };
 const INTROS = {
-  space3d: "Every color you have, as a ball in 3D. Balls that touch are colors people can't tell apart; empty areas are colors you don't have.",
+  space3d: "Each point represents a base color. Look for clusters, gaps and near duplicates.",
   ramps: "Each color family from lightest to darkest. A smooth staircase is healthy; a jump, dip or flat spot is a step to fix.",
   modes: "How each role color changes between light and dark mode. A long line flips properly; a short one may be hard to read in one mode.",
   spacing: "All your spacing values, smallest to largest. An even climb is easy to use; orange bars break the 4px grid.",
@@ -1430,7 +1661,8 @@ const INTROS = {
 };
 function setLegend(id, rest, isHTML){
   const el = document.getElementById("legend");
-  el.innerHTML = (INTROS[id] ? `<span class="intro">${INTROS[id]}</span>` : "") + (isHTML ? rest : esc(rest || ""));
+  const heading = tour ? "" : `<span class="viewTitle">${VIEWS[id].title}</span>`;
+  el.innerHTML = heading + `<span class="intro">${INTROS[id]}</span><span class="explain">${isHTML ? rest : esc(rest || "")}</span>`;
 }
 const ORDER = ["space3d", "ramps", "modes", "spacing", "type", "radius", "shadow"];
 
@@ -1449,7 +1681,7 @@ function clearScene(){
 function showView(id){
   cancelAnimationFrame(fly.raf);
   current = id;
-  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-selected", b.dataset.id === id));
+  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-selected", !tool && b.dataset.id === id));
   const V = VIEWS[id];
   clearScene();
   setLegend(id, V.legend, false);
@@ -1481,7 +1713,7 @@ function renderTabs(){
   const nav = document.getElementById("views");
   nav.innerHTML = ORDER.map(id => {
     const n = model ? VIEWS[id].count(model) : 0;
-    return `<button role="tab" type="button" data-id="${id}" aria-selected="${id === current}">${VIEWS[id].title}<small>${n}</small></button>`;
+    return `<button role="tab" type="button" data-id="${id}" aria-selected="${id === current}">${icon(id)}${VIEWS[id].title}<small>${n}</small></button>`;
   }).join("");
   nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { openTool(""); showView(b.dataset.id); stage.scrollIntoView({block:"nearest"}); }));
 }
@@ -1789,7 +2021,7 @@ function renderCollections(){
     const sel = c.modes.length > 1
       ? `<label class="c-mode">Mode <select data-col="${i}">${c.modes.map(m => `<option ${m.mode === (modeSel[c.name] || c.modes[0].mode) ? "selected" : ""}>${esc(m.mode)}</option>`).join("")}</select></label>`
       : "";
-    return `<li><div class="c-top"><span class="c-name">${esc(c.name)}</span><button type="button" class="link-btn" data-rm="${i}" aria-label="Remove ${esc(c.name)}">Remove</button></div><div class="c-meta">${meta}</div>${sel}</li>`;
+    return `<li><div class="c-top"><span class="c-name">${esc(c.name)}</span><button type="button" class="link-btn" data-rm="${i}" aria-label="Remove ${esc(c.name)}">${icon("close")}</button></div><div class="c-meta">${meta}</div>${sel}</li>`;
   }).join("");
   colsEl.hidden = !cols.length;
   colsEl.querySelectorAll("select").forEach(s => s.addEventListener("change", () => {
@@ -1883,9 +2115,59 @@ document.getElementById("sampleBtn").addEventListener("click", e => {
 document.getElementById("go").addEventListener("click", () => { persist(); run(); });
 src.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); persist(); run(); } });
 const themeMq = window.matchMedia("(prefers-color-scheme: dark)");
+
+const iconPaths = {
+  space3d:"M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M2 12h20 M12 2c-6 6-6 14 0 20 6-6 6-14 0-20",
+  ramps:"M3 20V5m6 15V8m6 12v-9m6 9v-6",
+  modes:"M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M12 2v20m4-18v16m3-13v10",
+  spacing:"M3 4v16m18-16v16M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3",
+  type:"M3 7V4h14v3M10 4v16m-4 0h8m1-8h7m-3.5 0v8",
+  radius:"M4 20V12a8 8 0 0 1 8-8h8M9 20v-1m5 1v-1m6 1v-1m0-4v-1m0-4V9",
+  shadow:"M3 3h13v13H3zM8 20h12V8",
+  simulate:"M3 6h4m4 0h10M3 12h11m4 0h3M3 18h5m4 0h9M7 4v4h4V4zM14 10v4h4v-4zM8 16v4h4v-4z",
+  graph:"M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4m-6 4v-4h12v4",
+  contrast:"M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M5 19 19 5m-6 13h4v-4M7 10V6h4",
+  play:"M3 3h18v18H3zM3 9h18M10 9v12",
+  versions:"M3 12a9 9 0 1 0 2-6L3 8m0-5v5h5m4-1v6l4 2",
+  search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6",
+  left:"M3 4h18v16H3zM9 4v16",
+  right:"M3 4h18v16H3zM15 4v16",
+  export:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+  importBtn:"M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5",
+  present:"M3 4h18v13H3zM12 17v4m-4 0h8m-6-14 5 3.5-5 3.5z",
+  undo:"M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v1",
+  moon:"M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12z",
+  sun:"M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
+  spinBtn:"M3 10a9 9 0 1 1 2 8M3 4v6h6",
+  resetBtn:"M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M10 12h4m-2-2v4",
+  adjust:"M12 2c0 7 3 10 10 10-7 0-10 3-10 10 0-7-3-10-10-10 7 0 10-3 10-10z",
+  exitSim:"M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10",
+  chevron:"M9 6l6 6-6 6",
+  close:"M6 6l12 12M6 18 18 6",
+  user:"M9 12a4 4 0 1 1 0-8 4 4 0 1 1 0 8M2 21v-1a7 5 0 0 1 14 0v1m3-15v6m-3-3h6"
+};
+function icon(key){
+  return `<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${iconPaths[key]}"/></svg>`;
+}
+function decorateWorkspace(){
+  for (const button of document.querySelectorAll(".toolset button")) {
+    button.insertAdjacentHTML("afterbegin",icon(button.dataset.tool));
+  }
+  for (const key of ["left","right","undo","present","importBtn","export","spinBtn","resetBtn"]) {
+    const button=document.getElementById(key);
+    const name=button.textContent;
+    button.title=name;
+    button.innerHTML=icon(key)+`<span>${name}</span>`;
+    button.setAttribute("aria-label",name);
+  }
+  document.querySelector(".searchbox").insertAdjacentHTML("afterbegin",icon("search"));
+}
+decorateWorkspace();
+
+
 const themeBtn = document.getElementById("themeBtn");
 function isDark(){ const t = document.documentElement.dataset.theme; return t ? t === "dark" : themeMq.matches; }
-function syncThemeBtn(){ const next = isDark() ? "light" : "dark"; themeBtn.textContent = next === "light" ? "Light" : "Dark"; themeBtn.setAttribute("aria-label", "Switch to " + next + " theme"); }
+function syncThemeBtn(){ const next = isDark() ? "light" : "dark"; themeBtn.innerHTML = icon(next === "light" ? "sun" : "moon"); themeBtn.title = "Switch to " + next + " theme"; themeBtn.setAttribute("aria-label", "Switch to " + next + " theme"); }
 themeBtn.addEventListener("click", () => {
   const next = isDark() ? "light" : "dark";
   document.documentElement.dataset.theme = next;
@@ -2210,7 +2492,7 @@ function colorModes(){
 }
 
 function drawSimulation(){
-  studio.innerHTML = '<div class="sim-title"><h2>Color simulator</h2><button id="exitSim">View in 3D</button></div>';
+  studio.innerHTML = `<div class="sim-title"><h2>Color simulator</h2><button id="exitSim">${icon("exitSim")}View in 3D</button></div>`;
   const bases = model.baseColors.filter(c=>c.rgb.a===1);
   const target = bases.find(c=>editKey(c)===simulation?.key) ||
     bases.find(c=>c.name==="color.blue.500") || bases.find(c=>c.aliases?.length) || bases[0];
@@ -2256,8 +2538,9 @@ function drawSimulation(){
         ${picker("baseChoice","Base color",bases,target)}
         <label>New value<span class="hexbox"><input type="color" aria-label="Pick color" id="paint" value="${state.draft}"><input aria-label="Hex value" id="hex" maxlength="7" value="${state.draft}" spellcheck="false"></span></label>
       </div>
+      <div class="paletteStrip" id="colorSteps" role="group" aria-label="Related base colors"></div>
       <div class="tone"><label for="tone">Lightness</label><input type="range" id="tone" min="0" max="100" step="0.1"><output id="toneValue"></output></div>
-      <div class="actions"><button id="restore">Reset</button><button id="adjust">Find AA color</button><button id="applyColor">Apply to copy</button></div>
+      <div class="actions"><button id="restore">Reset</button><button id="adjust">${icon("adjust")}Find AA color</button><button id="applyColor">Apply to copy</button></div>
       <div id="feedback" role="status"></div>
     </div>
     <div class="modeBar"><strong>Component preview</strong><div class="actions">${modes.map((m,i)=>`<button aria-pressed="${i===state.mode}" data-mode="${i}">${esc(m.name)}</button>`).join("")}</div></div>
@@ -2268,7 +2551,7 @@ function drawSimulation(){
           <div class="people"><span>RK</span><span>AL</span><span>JS</span></div>
           <strong>Design team</strong>
           <small>3 members · Can edit</small>
-          <div class="cta">Invite member</div>
+          <div class="cta">${icon("user")}Invite member</div>
         </div>
       </div><div class="testResult" id="result${i}"></div></section>`).join("")}
     </div>
@@ -2281,6 +2564,24 @@ function drawSimulation(){
     <div id="ratios"></div>
     <h3>Token impact</h3><div id="paths"></div>`;
   ui("oldSwatch").style.backgroundColor=target.hex;
+  const family = model.families.find(f=>f.items.some(item=>item.c===target));
+  const nearby = family ? family.items.map(item=>item.c).filter(c=>c.rgb.a===1) : [];
+  const choices = nearby.length>1 ? nearby : bases;
+  const start = Math.max(0,Math.min(choices.indexOf(target)-6,choices.length-12));
+  for (const color of choices.slice(start,start+12)) {
+    const step=document.createElement("button");
+    step.title=color.name+" · "+color.hex;
+    step.setAttribute("aria-label",step.title);
+    step.setAttribute("aria-pressed",String(color===target));
+    step.style.backgroundColor=color.hex;
+    step.onclick=()=>simulateToken(color);
+    ui("colorSteps").append(step);
+  }
+  ui("colorSteps").hidden=choices.length<2;
+  if (new Set(bases.map(c=>c.collection)).size===1) {
+    for (const option of ui("baseChoice").options) option.label=bases[+option.value].name;
+    ui("baseChoice").title=target.collection+" / "+target.name;
+  }
   ui("baseChoice").onchange = e => simulateToken(bases[+e.target.value]);
   ui("buttonRole").onchange = e => {state.button=tokenKey(palette[+e.target.value]); drawSimulation();};
   ui("labelRole").onchange = e => {state.label=tokenKey(labels[+e.target.value]); drawSimulation();};
@@ -2345,6 +2646,8 @@ function drawSimulation(){
     state.draft=hex.toUpperCase();
     ui("hex").value=state.draft;
     ui("paint").value=hex;
+    const activeStep=ui("colorSteps").querySelector('[aria-pressed="true"]');
+    if (activeStep) activeStep.style.backgroundColor=hex;
     ui("hex").removeAttribute("aria-invalid");
     ui("feedback").textContent="";
     ui("applyColor").disabled=state.draft===target.hex;
