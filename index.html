@@ -360,6 +360,40 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
   .app:has(#impact:not([hidden])) .source:has(#imports[open]) .status{display:block}
   .app:has(#impact:not([hidden])) .panel .status.err{display:block}
 }
+
+#record input{background:var(--field);border:1px solid var(--line);padding:9px 12px;flex:1;min-width:0;border-radius:8px}
+#record button,#present,#nextSlide,#startReview{background:var(--accent);color:var(--accent-ink);font-weight:600}
+#comparison details{margin-top:18px;cursor:pointer}
+#comparison small{display:block}
+.savedRow,.versionStats{border-bottom:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere;font-size:14px}
+.savedRow{display:flex;justify-content:space-between}
+.versionStats strong{font:400 30px var(--serif);margin-right:8px}
+#difference .actions{margin:14px 0}
+#difference [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#changeList table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:14px}
+#changeList td,#changeList th{vertical-align:top;border-bottom:1px solid var(--line);padding:12px 6px;overflow-wrap:anywhere}
+#changeList i{display:inline-block;width:13px;height:13px;border:1px solid var(--line);border-radius:4px;margin-right:5px}
+.presenting .app{display:block;height:100dvh}
+.presenting .app>:not(.stage),.presenting .controls,.presenting .gesture{display:none}
+.presenting .stage{height:100%;min-height:0;background:var(--bg)}
+.presenting .legend{margin:8px auto;padding:0 24px;text-align:center;max-width:880px}
+.presenting .intro{font-size:clamp(16px,2vw,22px)}
+#tour:not([hidden]){display:flex;order:-1;align-items:center;justify-content:space-between;padding:16px 24px;gap:12px;flex-wrap:wrap}
+#tour h2{font:400 clamp(24px,3vw,42px) var(--serif);margin:0}
+#tour small{color:var(--muted)}
+#tour button:disabled{opacity:.45}
+#summarySlide:not([hidden]){flex:1;min-height:0;background:var(--bg);padding:5vh max(6vw,24px);overflow:auto}
+#summarySlide strong{font:400 clamp(64px,11vw,144px) var(--serif);color:var(--accent)}
+#summarySlide strong small{font-size:.35em;color:var(--muted)}
+#summarySlide p{max-width:62ch;font-size:clamp(16px,2vw,22px);overflow-wrap:anywhere}
+#startReview{border:none;padding:12px 18px;cursor:pointer;border-radius:10px}
+@media(max-width:860px){
+ #tour:not([hidden]){padding:12px}
+ #tour button{padding:6px 8px}
+}
+
+
+.stage:has(#summarySlide:not([hidden])) #wrap,.stage:has(#summarySlide:not([hidden])) .legend{display:none}
 </style>
 </head>
 <body>
@@ -372,6 +406,7 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
       <button id="right" aria-pressed="true">Report</button>
       <button id="undo" disabled>Undo</button>
       <button id="export" disabled>Export changes</button>
+      <button id="present">Present</button>
       <button id="importBtn">Import files</button>
     </div>
   </header>
@@ -386,6 +421,7 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
         <button data-tool="graph">Dependencies</button>
         <button data-tool="contrast">Contrast</button>
         <button data-tool="play">Playground</button>
+        <button data-tool="versions">Version history</button>
       </div>
     </div>
     <section class="source" aria-label="Your tokens">
@@ -416,6 +452,15 @@ code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
   </aside>
 
   <main class="stage" id="stage">
+    <div id="tour" hidden>
+      <div aria-live="polite"><small id="slideNumber"></small><h2 id="slideTitle"></h2></div>
+      <div class="actions">
+        <button id="prevSlide">← Back</button><button id="playTour">Play</button>
+        <button id="nextSlide">Next →</button><button id="fullTour">Fullscreen</button>
+        <button id="endTour">Exit</button>
+      </div>
+    </div>
+    <section id="summarySlide" hidden></section>
     <p class="legend" id="legend"></p>
     <div id="wrap">
       <canvas id="scene" tabindex="0" aria-label="3D view of design tokens. Drag or use arrow keys to orbit, plus and minus to zoom."></canvas>
@@ -1604,7 +1649,7 @@ function frame(){
   if (!renderer) return;
   if (spin) orbit.theta += 0.0016;
   applyCamera();
-  if (tool) return;
+  if (tool || (tour && tour.index===tour.slides.length)) return;
   renderer.render(scene, camera);
   const w = wrap.clientWidth, h = wrap.clientHeight;
   const occupied = [];
@@ -1762,6 +1807,7 @@ function renderCollections(){
 let sourceSignature = "";
 let pastedText = "";
 function run(problems = [], added = 0){
+  if (tour) endTour();
   const signature = JSON.stringify(sources.map(s => s.id));
   if (signature !== sourceSignature || pastedText !== src.value) {
     sourceSignature = signature;
@@ -1945,6 +1991,7 @@ function searchTokens(){
 }
 ui("query").oninput = searchTokens;
 document.addEventListener("keydown", e => {
+  if (tour) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==="k") {
     e.preventDefault();
     if (document.querySelector(".hide-left")) togglePanel("left");
@@ -2383,9 +2430,215 @@ function drawSimulation(){
 }
 
 
+
+/* Compare the resolved active modes, including changes inherited through aliases. */
+const versionPrefix = "dsd:version:";
+let baselineId = "", comparisonId = "";
+function captureVersion(name){
+  const modes = activeSources().map(s=>`${s.collection} / ${s.mode}`);
+  const tokens = model.tokens.map(t=>({
+    collection:t.collection, name:t.name, type:t.type, parent:t.parent,
+    value:JSON.stringify(t.value), display:tokenInfo(t)
+  }));
+  return {name,modes,tokens,score:model.score,created:Date.now()};
+}
+function versions(){
+  const list=[];
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith(versionPrefix)) continue;
+      const saved = JSON.parse(load(key));
+      if (saved && Array.isArray(saved.tokens)) list.push({...saved,id:key});
+    }
+  } catch {}
+  return list.sort((a,b)=>b.created-a.created);
+}
+function drawVersions(){
+  const saved=versions();
+  const currentVersion=model && captureVersion(preview?"Fix preview":"Working copy");
+  if (!saved.some(v=>v.id===baselineId)) baselineId=saved[0]?.id || "";
+  if (!saved.some(v=>v.id===comparisonId)) comparisonId="";
+  studio.innerHTML=`<h2>Version history</h2>
+    <p>Save the current token values and active modes in this browser. Compare them after importing a release or applying a fix.</p>
+    <form class="actions" id="record">
+      <input id="versionName" aria-label="Version name" maxlength="64" placeholder="Release name" required>
+      <button ${!model || preview?"disabled":""}>Save snapshot</button>
+    </form>
+    <p id="versionStatus" role="status">${preview?"Apply or cancel the pending fix first.":""}</p>
+    <div id="comparison"></div>`;
+  ui("record").onsubmit=e=>{
+    e.preventDefault();
+    const title=ui("versionName").value.trim();
+    if (!title || !model || preview) return;
+    const key=versionPrefix+crypto.randomUUID();
+    if (!store(key,JSON.stringify(captureVersion(title)))) {
+      ui("versionStatus").textContent="Storage unavailable or full. The snapshot could not be saved.";
+      return;
+    }
+    if (saved.length) {
+      baselineId=saved[0].id;
+      comparisonId=key;
+    }
+    drawVersions();
+    ui("versionStatus").textContent=`Saved ${title} in this browser.`;
+  };
+  if (!saved.length) return;
+  function option(v){
+    return `<option value="${esc(v.id)}">${esc(v.name)} · ${new Date(v.created).toLocaleString()}</option>`;
+  }
+  const options=saved.map(option).join("");
+  ui("comparison").innerHTML=`<div class="fields">
+    <label>From<select id="fromVersion">${options}</select></label>
+    <label>To<select id="toVersion">${model?`<option value="">${currentVersion.name}</option>`:""}${options}</select></label></div>
+    <div id="difference"></div>
+    <details><summary>Manage snapshots (${saved.length})</summary>
+    ${saved.map((v,i)=>`<div class="savedRow"><span>${esc(v.name)} · ${v.tokens.length} tokens<br><small>${new Date(v.created).toLocaleString()}</small></span><button class="link-btn" data-delete="${i}">Delete</button></div>`).join("")}</details>`;
+  ui("fromVersion").value=baselineId;
+  ui("toVersion").value=comparisonId || (model?"":saved[0].id);
+  ui("comparison").querySelectorAll("[data-delete]").forEach(button=>button.onclick=()=>{
+    const v=saved[+button.dataset.delete];
+    if (!confirm(`Delete the saved snapshot “${v.name}” from this browser?`)) return;
+    localStorage.removeItem(v.id);
+    drawVersions();
+  });
+  function compare(){
+    baselineId=ui("fromVersion").value;
+    comparisonId=ui("toVersion").value;
+    const before=saved.find(v=>v.id===baselineId);
+    const after=saved.find(v=>v.id===comparisonId) || currentVersion;
+    const left=new Map(before.tokens.map(t=>[tokenKey(t),t]));
+    const right=new Map(after.tokens.map(t=>[tokenKey(t),t]));
+    const rows=[];
+    for (const key of new Set([...left.keys(),...right.keys()])) {
+      const a=left.get(key), b=right.get(key);
+      if (a && b && a.value===b.value && a.parent===b.parent && a.type===b.type) continue;
+      const kind=!a?"Added":!b?"Removed":"Changed";
+      rows.push({kind,a,b});
+    }
+    const categories=["All","Changed","Added","Removed"];
+    ui("difference").innerHTML=`<div class="versionStats"><strong>${before.score} → ${after.score}</strong> Health score
+      <p>${esc(before.modes.join(", "))} → ${esc(after.modes.join(", "))}</p></div>
+      <div class="actions">${categories.map(k=>`<button data-kind="${k}">${k} ${k==="All"?rows.length:rows.filter(r=>r.kind===k).length}</button>`).join("")}</div>
+      <div id="changeList"></div>`;
+    function cell(t){
+      if (!t) return "—";
+      const swatch=/^#[0-9a-f]{6}$/i.test(t.display)?`<i style="background:${t.display}"></i>`:"";
+      const ref=t.parent?JSON.parse(t.parent).join(" / "):"";
+      return `${swatch}${esc(t.display)}<small>${esc(ref || t.type || "")}</small>`;
+    }
+    function filter(kind){
+      for (const b of ui("difference").querySelectorAll("[data-kind]")) b.setAttribute("aria-pressed",b.dataset.kind===kind);
+      const visible=rows.filter(r=>kind==="All" || kind===r.kind);
+      ui("changeList").innerHTML=visible.length?`<table><thead><tr><th>Token</th><th>Before</th><th>After</th></tr></thead><tbody>
+        ${visible.map(({a,b,kind})=>`<tr><td>${esc((b||a).name)}<small>${kind} · ${esc((b||a).collection)}</small></td>
+          <td>${cell(a)}</td><td>${cell(b)}</td></tr>`).join("")}</tbody></table>`:"<p>No matching changes.</p>";
+    }
+    for (const b of ui("difference").querySelectorAll("[data-kind]")) b.onclick=()=>filter(b.dataset.kind);
+    filter("All");
+  }
+  ui("fromVersion").onchange=ui("toVersion").onchange=compare;
+  compare();
+}
+
+/* Present the live model using the same scenes as the workspace. */
+let tour=null;
+function present(){
+  if (!model || tour) return;
+  const slides=ORDER.filter(id=>VIEWS[id].count(model)>0);
+  tour={tool,current,spin,slides,index:0,timer:null};
+  openTool("");
+  document.body.classList.add("presenting");
+  ui("tour").hidden=false;
+  ui("intake").classList.remove("show");
+  showSlide(0);
+  ui("nextSlide").focus();
+}
+function showSlide(index){
+  if (!tour) return;
+  clearTimeout(tour.timer);
+  const {slides}=tour;
+  tour.index=index;
+  const id=slides[index];
+  ui("slideNumber").textContent=`${index+1} / ${slides.length+1}`;
+  ui("prevSlide").disabled=index===0;
+  ui("nextSlide").textContent=id?"Next →":"Finish";
+  ui("summarySlide").hidden=!!id;
+  ui("playTour").disabled=!id;
+  if (!id) {
+    tour.playing=false;
+    setSpin(false);
+    ui("slideTitle").textContent="System health";
+    ui("summarySlide").innerHTML=`<strong>${model.score}<small> / 100</small></strong>
+      <h2>${rounds.length?`${rounds.length} findings to review`:"No open findings"}</h2>
+      ${rounds.slice(0,3).map(({title,i})=>`<p><b>${title}</b> · ${i.t}</p>`).join("")}
+      ${rounds.length?'<button id="startReview">Review findings</button>':""}`;
+    if (ui("startReview")) ui("startReview").onclick=()=>{
+      endTour();
+      revealReport();
+      goRound(0);
+    };
+  } else {
+    ui("slideTitle").textContent=`${VIEWS[id].title} · ${VIEWS[id].count(model)}`;
+    showView(id);
+    const example=rounds.find(r=>r.view===id);
+    if (example) {
+      ui("legend").innerHTML=`<span class="intro">${example.i.t}</span>${INTROS[id]}`;
+    }
+    resize();
+    resetView();
+    if (!reduced) wrap.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"translateY(0)"}],{duration:420,easing:"ease-out"});
+
+    setSpin(!reduced && !!tour.playing && ["space3d","ramps","modes"].includes(id));
+    if (tour.playing) tour.timer=setTimeout(()=>showSlide(index+1),12000);
+  }
+  ui("playTour").textContent=tour.playing?"Pause":"Play";
+}
+function endTour(){
+  if (!tour) return;
+  const previous=tour;
+  clearTimeout(tour.timer);
+  tour=null;
+  if (document.fullscreenElement===stage) document.exitFullscreen().catch(()=>{});
+  document.body.classList.remove("presenting");
+  ui("tour").hidden=ui("summarySlide").hidden=true;
+  resize();
+  showView(previous.current);
+  openTool(previous.tool);
+  setSpin(previous.spin);
+  ui("present").focus({preventScroll:true});
+}
+ui("present").onclick=present;
+ui("endTour").onclick=endTour;
+ui("playTour").onclick=()=>{
+  tour.playing=!tour.playing;
+  showSlide(tour.index);
+};
+ui("nextSlide").onclick=()=>tour.index===tour.slides.length?endTour():showSlide(tour.index+1);
+ui("prevSlide").onclick=()=>showSlide(Math.max(0,tour.index-1));
+ui("fullTour").hidden=!document.fullscreenEnabled;
+ui("fullTour").onclick=async()=>{
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else await stage.requestFullscreen().catch(()=>{ ui("fullTour").hidden=true; });
+};
+document.addEventListener("fullscreenchange",()=>{
+  ui("fullTour").textContent=document.fullscreenElement?"Window":"Fullscreen";
+});
+document.addEventListener("keydown",e=>{
+  if (!tour) return;
+  if (e.key==="Escape") endTour();
+  else if (e.key==="ArrowRight") ui("nextSlide").click();
+  else if (e.key==="ArrowLeft") ui("prevSlide").click();
+  else return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+},true);
+
+
 function drawTool(){
   ui("impact").hidden=true;
+  ui("present").disabled=!model;
   if (!tool) return;
+  if (tool==="versions") return drawVersions();
   if (!model) {
     studio.textContent = "Import tokens to start.";
     return;
@@ -2430,7 +2683,7 @@ ui("importBtn").onclick = () => fileIn.click();
   if (!restored) sources = SAMPLE_FILES.map(f => ({ id: nextId++, ...f }));
   if (src.value.trim()) ui("imports").open = ui("pasteBox").open = true;
   resize(); run(); frame();
-  if (!restored || location.hash==="#simulate") openTool("simulate");
+  if (location.hash==="#simulate") openTool("simulate");
 })();
 })();
 
