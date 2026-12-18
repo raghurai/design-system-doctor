@@ -7,6 +7,7 @@ Design systems usually live in a pile of files: color variables here, spacing th
 1. **See the whole system at once**, not a bunch of separate files.
 2. **Build a mental map** of how colors, modes, spacing, type and radius relate.
 3. **Get suggestions** on what's missing or off, and how to fix it.
+4. **Try a fix before you commit to it**, and see the score and contrast change.
 
 **[Open Design System Doctor →](https://raghurai.github.io/design-system-doctor/)**
 
@@ -14,7 +15,7 @@ Design systems usually live in a pile of files: color variables here, spacing th
 
 *Watch the 24-second launch video (click the image).*
 
-![The checkup report beside the color space: a score of 62 out of 100, the verdict Needs treatment, and color findings that each end with a What to do](docs/checkup-report.png)
+![The color space view with the token library on the left and the checkup report on the right, scoring 62 out of 100](docs/color-space.png)
 
 ---
 
@@ -34,8 +35,6 @@ Drop in your tokens and the system turns into something you can walk around.
 
 **Color space.** Every color sits in OKLCH, a perceptual color space. Height is lightness, distance from the center is chroma, and the angle is hue. Clusters, gaps and near-duplicates become visible right away.
 
-![A design system's colors plotted in OKLCH space, with lightness as height and chroma as distance from the center](docs/color-space.png)
-
 **Color ramps.** Each color family becomes a row of towers whose heights follow perceptual lightness. A good ramp reads as a smooth slope. A step that's out of order is buried in a token list and impossible to miss here.
 
 ![Color families as rows of towers, with height showing lightness](docs/color-ramps.png)
@@ -46,13 +45,9 @@ Drop in your tokens and the system turns into something you can walk around.
 
 **Spacing, type scale, radius and shadows.** Spacing becomes bars, with values off the 4px grid highlighted. Font sizes become a staircase of real text, with the ratio between each step shown and uneven steps outlined. Each corner radius is drawn on a real tile, so you can feel the difference between 8 and 12. Each shadow is drawn on the same card, lightest to deepest, so you can see whether every step lifts a little more than the last.
 
-Every view opens with a one-line explanation of what it shows and what good looks like. A Light/Dark button switches the app's theme and remembers your choice.
+Every view opens with a short explanation of what it shows and what good looks like. The theme button switches the app between light and dark and remembers your choice.
 
 ![Font sizes as a staircase of real text, with the ratio between steps labeled](docs/type-scale.png)
-
-## The app's own design system
-
-The app's tokens and components (colors for both themes, type in New York, SF Pro and SF Mono, spacing, radius, shadows, the tab bar, buttons, Checkup report and finding card) are documented on a design canvas: [Design System Doctor design system](https://claude.ai/artifact/JtJie3zfAMswXoiVYtieFb). The source boards are in [`design/`](design/).
 
 ## Visual discipline
 
@@ -71,11 +66,41 @@ Each finding comes with a concrete suggestion, such as the lightness a ramp step
 
 ## The checkup
 
+<img src="docs/checkup-report.png" alt="The checkup report: 62 out of 100, Needs treatment, with color findings that each end with a What to do" width="320" align="right">
+
 Drop in your tokens and you also get a checkup report: a score out of 100, a one-line verdict, and the findings counted by area (color, semantic modes, spacing, type scale). The sample export scores 62 and comes back as *Needs treatment*, with six findings.
 
-Every finding is written in plain language and ends with a **What to do**: delete the near-duplicate and point it at the other token, make `red 600` darker so it sits between its neighbors, round `spacing.card-inset` to 32px, or use the exact sizes a steady scale would. If you'd rather not read the whole list, press **Walk me through it** and go through the findings one round at a time.
+Every finding is written in plain language and ends with a **What to do**: delete the near-duplicate and point it at the other token, make `red 600` darker so it sits between its neighbors, round `spacing.card-inset` to 32px, or use the exact sizes a steady scale would. If you'd rather not read the whole list, press **Review findings** and go through the findings one at a time.
 
 It's meant for audits, for design and engineering reviews, and for the next time someone gives you three minutes.
+
+<br clear="right">
+
+## Try the fix first
+
+When the app can work out a fix, the finding has a **Preview fix** button. It shows the new value and the new score before anything changes. In the sample, making `red 600` darker takes the score from 62 to 69.
+
+![Previewing a fix for red 600: the score goes from 62 to 69, with Apply to copy and Cancel buttons](docs/fix-preview.png)
+
+**Apply to copy** adds the fix to a working copy, and **Undo** takes it back. Your files are never changed. **Export changes** downloads `token-changes.json`, a list of each token's file, collection, mode, old value and new value, so you can make the same edits at the source. The working copy lasts only for the session, so export before you reload.
+
+## Simulate and trace
+
+**Color simulator.** Change a base color and see a sample button, its contrast in every mode, and the tokens that point to that color. **Find AA color** adjusts the color until the button text passes. In the sample, the dark mode button goes from 3.28:1 to 4.53:1.
+
+![The color simulator comparing a button before and after, with contrast in light and dark mode and the affected tokens](docs/color-simulator.png)
+
+**Dependencies.** Pick a token to see what it points to and what uses it.
+
+**Contrast.** Check any text and surface pair against WCAG AA: 4.5:1 for normal text, 3:1 for large text.
+
+**Playground.** Map your tokens onto a sample form, and compare the original with your working copy.
+
+**Version history.** Save a snapshot in your browser, then compare it with a later version to see what was added, removed or changed.
+
+## Present it
+
+Press **Present** to walk through your system as slides, one view at a time, ending on its score and top findings. Use Back and Next or the arrow keys, or press Play to let it run.
 
 ## Bring your own system
 
@@ -83,7 +108,7 @@ It's meant for audits, for design and engineering reviews, and for the next time
 2. Right-click a collection and choose **Export modes**. Export every collection, including primitives, so aliases between collections resolve.
 3. Open [Design System Doctor](https://raghurai.github.io/design-system-doctor/) and drop all the files onto the page (JSON or ZIP).
 
-Collections appear in the side panel. Any collection with more than one mode gets a mode picker and shows up in Mode shift.
+Collections appear in the left panel. Any collection with more than one mode gets a mode picker and shows up in Mode shift.
 
 Nothing is uploaded. Files are read in your browser, and your last session is kept in local storage so it's there when you return.
 
@@ -98,7 +123,8 @@ Want to try it first? Click **Try the sample export** in the app, or use the fil
 ## Getting around
 
 - Drag to orbit, scroll or pinch to zoom, shift-drag to pan
-- Hover a token for details, click to pin them
+- Hover a token for details, click to inspect it
+- `Ctrl K` or `Cmd K` jumps to token search
 - With the canvas focused, arrow keys orbit, `+` and `-` zoom, and `Esc` closes the pinned tooltip
 
 ## Run it locally
@@ -111,15 +137,18 @@ cd design-system-doctor
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000. It loads [three.js](https://threejs.org) r128 and [JSZip](https://stuk.github.io/jszip/) 3.10.1 from cdnjs, and Instrument Sans and Instrument Serif from Google Fonts.
+Open http://localhost:8000. It loads [three.js](https://threejs.org) r128 and [JSZip](https://stuk.github.io/jszip/) 3.10.1 from cdnjs, and Inter from Google Fonts.
 
 ## What's next
 
 - A companion Figma plugin that exports every collection and mode in one click
 - Live sync through the Figma Variables REST API for Enterprise plans
-- Contrast pairing between text and surface tokens across modes
 
 If you try it on your own system, I'd love to hear what shape it turned out to be. Issues and ideas are welcome.
+
+## The app's own design system
+
+An earlier version of the app's tokens and components is documented on a design canvas: [Design System Doctor design system](https://claude.ai/artifact/JtJie3zfAMswXoiVYtieFb). The source boards are in [`design/`](design/). They predate the current interface, so some details differ.
 
 ## License
 
